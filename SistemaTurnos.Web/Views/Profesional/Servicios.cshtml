@@ -1,0 +1,99 @@
+@model IEnumerable<SistemaTurnos.Application.DTOs.ServicioDto>
+@{
+    ViewData["Title"] = "Gestionar Servicios";
+    var disponibles = ViewData["Disponibles"] as List<SistemaTurnos.Application.DTOs.ServicioDto>;
+}
+
+<div class="container py-4">
+    <!-- Header -->
+    <div class="row align-items-center mb-5">
+        <div class="col-md-8">
+            <h1 class="h3 mb-2"><i class="fas fa-briefcase-medical text-info me-2"></i>Mis Servicios</h1>
+            <p class="text-muted mb-0">Administra las prestaciones médicas que ofreces.</p>
+        </div>
+        <div class="col-md-4 text-end">
+            <a asp-action="Index" class="btn btn-outline-secondary rounded-pill shadow-sm">
+                <i class="fas fa-arrow-left me-1"></i> Volver al Panel
+            </a>
+        </div>
+    </div>
+
+    <!-- Add Service Card -->
+    <div class="card shadow-sm border-0 rounded-4 mb-5 border-info border-top border-5">
+        <div class="card-body p-4">
+            <h5 class="card-title fw-bold mb-4 text-dark"><i class="fas fa-plus-circle me-2 text-info"></i>Agregar Servicio a mi Oferta</h5>
+            @if (disponibles != null && disponibles.Any())
+            {
+                <form asp-action="AsignarServicio" method="post" class="row g-3 align-items-end">
+                    <div class="col-md-9">
+                        <label class="form-label text-muted small text-uppercase fw-bold">Seleccionar Servicio Disponible</label>
+                        <select name="servicioId" class="form-select rounded-3 py-2">
+                            @foreach (var s in disponibles)
+                            {
+                                <option value="@s.Id">@s.Nombre (@s.DuracionMinutos min - $@s.Precio)</option>
+                            }
+                        </select>
+                    </div>
+                    <div class="col-md-3">
+                        <button type="submit" class="btn btn-info text-white w-100 rounded-3 shadow-sm py-2 fw-bold">
+                            <i class="fas fa-check me-2"></i>Agregar
+                        </button>
+                    </div>
+                </form>
+            }
+            else
+            {
+                <div class="alert alert-light border rounded-3 d-flex align-items-center text-muted mb-0">
+                    <i class="fas fa-check-circle text-success me-3 fa-2x"></i>
+                    <div>
+                        <strong>¡Todo listo!</strong><br/>
+                        Ya ofreces todos los servicios disponibles en el sistema.
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+
+    <!-- Services Grid -->
+    <h5 class="mb-4 fw-bold text-dark border-bottom pb-2">Servicios Activos <span class="badge bg-light text-dark rounded-pill ms-2 border">@Model.Count()</span></h5>
+    
+    @if (!Model.Any())
+    {
+        <div class="text-center py-5 bg-white rounded-4 shadow-sm">
+            <i class="fas fa-user-md fa-3x text-muted mb-3 opacity-25"></i>
+            <p class="mb-0 text-muted">Aún no ofreces servicios. ¡Agrega uno arriba!</p>
+        </div>
+    }
+    else
+    {
+        <div class="row g-4">
+            @foreach (var s in Model)
+            {
+                <div class="col-md-4">
+                    <div class="card h-100 border-0 shadow-sm rounded-4 position-relative overflow-hidden hover-shadow transition-all">
+                        <div class="card-body p-4">
+                            <div class="d-flex justify-content-between align-items-start mb-3">
+                                <div class="bg-info bg-opacity-10 text-info rounded-circle d-flex align-items-center justify-content-center" style="width: 50px; height: 50px;">
+                                    <i class="fas fa-stethoscope fa-lg"></i>
+                                </div>
+                                <form asp-action="RemoverServicio" method="post">
+                                    <input type="hidden" name="servicioId" value="@s.Id" />
+                                    <button type="submit" class="btn btn-link text-danger p-0" title="Dejar de ofrecer" onclick="return confirm('¿Dejar de ofrecer este servicio?')">
+                                        <i class="fas fa-times-circle fa-lg opacity-50 hover-opacity-100"></i>
+                                    </button>
+                                </form>
+                            </div>
+                            <h5 class="card-title fw-bold text-dark mb-1">@s.Nombre</h5>
+                            <div class="d-flex align-items-center text-muted small mb-3">
+                                <i class="far fa-clock me-1"></i> @s.DuracionMinutos min
+                            </div>
+                            <div class="mt-auto pt-3 border-top">
+                                <span class="h4 fw-bold text-primary">$@s.Precio</span> <small class="text-muted">/ sesión</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+</div>

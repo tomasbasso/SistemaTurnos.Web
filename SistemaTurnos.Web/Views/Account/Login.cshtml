@@ -1,0 +1,50 @@
+@model SistemaTurnos.Application.DTOs.LoginDto
+
+@{
+    ViewData["Title"] = "Iniciar Sesión";
+    Layout = "~/Views/Shared/_AuthLayout.cshtml";
+}
+
+<div class="container d-flex align-items-center justify-content-center min-vh-100 py-5">
+    <div class="card shadow-lg border-0 rounded-4 overflow-hidden" style="max-width: 450px; width: 100%;">
+        <div class="card-header text-center py-4 bg-white border-0">
+            <div class="mb-3">
+                <i class="fas fa-hospital-user fa-3x text-primary animate__animated animate__pulse animate__infinite"></i>
+            </div>
+            <h2 class="fw-bold text-dark mb-0">Bienvenido</h2>
+            <p class="text-muted small">Ingresa a tu cuenta para continuar</p>
+        </div>
+        <div class="card-body px-4 py-3">
+            <form asp-action="Login">
+                <div asp-validation-summary="ModelOnly" class="alert alert-danger mb-3 py-2 small rounded-3"></div>
+
+                <div class="form-floating mb-3">
+                    <input asp-for="Email" class="form-control rounded-3" id="inputEmail" placeholder="nombre@ejemplo.com" />
+                    <label for="inputEmail" class="text-muted"><i class="fas fa-envelope me-2"></i>Correo Electrónico</label>
+                    <span asp-validation-for="Email" class="text-danger small ms-1"></span>
+                </div>
+
+                <div class="form-floating mb-3">
+                    <input asp-for="Password" type="password" class="form-control rounded-3" id="inputPassword" placeholder="Contraseña" />
+                    <label for="inputPassword" class="text-muted"><i class="fas fa-lock me-2"></i>Contraseña</label>
+                    <span asp-validation-for="Password" class="text-danger small ms-1"></span>
+                </div>
+
+                <div class="d-grid mt-4">
+                    <button type="submit" class="btn btn-primary btn-lg rounded-pill shadow-sm bg-gradient border-0 fw-bold">
+                        INGRESAR
+                    </button>
+                </div>
+            </form>
+        </div>
+        <div class="card-footer bg-light text-center py-3 border-0">
+            <p class="mb-0 text-muted small">
+                ¿No tienes una cuenta? <a asp-action="Register" class="text-primary fw-bold text-decoration-none">Regístrate aquí</a>
+            </p>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+}

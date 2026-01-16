@@ -1,0 +1,121 @@
+@using System.Globalization
+@model IEnumerable<SistemaTurnos.Application.DTOs.HorarioTrabajoDto>
+@{
+    ViewData["Title"] = "Gestionar Horarios";
+    var spanishCulture = new CultureInfo("es-ES");
+}
+
+<div class="container py-4">
+    <!-- Header -->
+    <div class="row align-items-center mb-5">
+        <div class="col-md-8">
+            <h1 class="h3 mb-2"><i class="fas fa-clock text-warning me-2"></i>Gestión de Horarios</h1>
+            <p class="text-muted mb-0">Configura tus días y franjas horarias de atención.</p>
+        </div>
+        <div class="col-md-4 text-end">
+            <a asp-action="Index" class="btn btn-outline-secondary rounded-pill">
+                <i class="fas fa-arrow-left me-1"></i> Volver al Panel
+            </a>
+        </div>
+    </div>
+
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show rounded-3 shadow-sm" role="alert">
+            <i class="fas fa-exclamation-circle me-2"></i>@TempData["Error"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+
+    <!-- Add Schedule Card -->
+    <div class="card shadow-sm border-0 rounded-4 mb-5 border-warning border-top border-5">
+        <div class="card-body p-4">
+            <h5 class="card-title fw-bold mb-4 text-dark"><i class="fas fa-plus-circle me-2 text-warning"></i>Agregar Nuevo Horario</h5>
+            <form asp-action="GuardarHorario" method="post">
+                <div class="row g-3 align-items-center">
+                    <div class="col-md-4">
+                        <div class="form-floating">
+                            <select name="DiaSemana" class="form-select rounded-3 text-capitalize" id="diaSelect">
+                                @foreach (DayOfWeek dia in Enum.GetValues(typeof(DayOfWeek)))
+                                {
+                                    <option value="@dia">@spanishCulture.DateTimeFormat.GetDayName(dia)</option>
+                                }
+                            </select>
+                            <label for="diaSelect">Día de la Semana</label>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="form-floating">
+                            <input type="time" name="HoraInicio" class="form-control rounded-3" id="horaInicio" required />
+                            <label for="horaInicio">Hora Inicio</label>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="form-floating">
+                            <input type="time" name="HoraFin" class="form-control rounded-3" id="horaFin" required />
+                            <label for="horaFin">Hora Fin</label>
+                        </div>
+                    </div>
+                    <div class="col-md-2">
+                        <button type="submit" class="btn btn-warning w-100 h-100 rounded-3 text-white fw-bold shadow-sm py-3 py-md-2">
+                            <i class="fas fa-save me-1"></i> Guardar
+                        </button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Current Schedules List -->
+    <div class="card shadow-sm border-0 rounded-4">
+        <div class="card-header bg-white border-0 pt-4 px-4 pb-0">
+            <h5 class="fw-bold"><i class="fas fa-list-alt me-2 text-primary"></i>Horarios Actuales</h5>
+        </div>
+        <div class="card-body p-4">
+            @if (!Model.Any())
+            {
+                <div class="text-center py-5 bg-light rounded-3">
+                    <i class="fas fa-calendar-times fa-3x text-muted mb-3 opacity-50"></i>
+                    <p class="mb-0 text-muted">No tienes horarios configurados.</p>
+                </div>
+            }
+            else
+            {
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle">
+                        <thead class="table-light text-uppercase small text-muted">
+                            <tr>
+                                <th class="py-3 ps-4">Día</th>
+                                <th class="py-3">Hora Inicio</th>
+                                <th class="py-3">Hora Fin</th>
+                                <th class="text-end py-3 pe-4">Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var h in Model.OrderBy(x => x.DiaSemana))
+                            {
+                                <tr>
+                                    <td class="ps-4">
+                                        <span class="badge bg-primary bg-opacity-10 text-primary rounded-pill px-3 py-2 text-capitalize">
+                                            @spanishCulture.DateTimeFormat.GetDayName(h.DiaSemana)
+                                        </span>
+                                    </td>
+                                    <td class="fw-bold text-dark">@h.HoraInicio</td>
+                                    <td class="fw-bold text-dark">@h.HoraFin</td>
+                                    <td class="text-end pe-4">
+                                        <form asp-action="EliminarHorario" method="post" class="d-inline">
+                                            <input type="hidden" name="id" value="@h.Id" />
+                                            <button type="submit" class="btn btn-outline-danger btn-sm rounded-circle shadow-sm" style="width: 32px; height: 32px; padding: 0;" title="Eliminar" onclick="return confirm('¿Seguro que deseas eliminar este horario?')">
+                                                <i class="fas fa-trash-alt"></i>
+                                            </button>
+                                        </form>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </div>
+    </div>
+</div>

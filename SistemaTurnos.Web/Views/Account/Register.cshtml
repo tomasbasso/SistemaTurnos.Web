@@ -1,0 +1,70 @@
+@model SistemaTurnos.Application.DTOs.PersonaCreateDto
+
+@{
+    ViewData["Title"] = "Crear Cuenta";
+    Layout = "~/Views/Shared/_AuthLayout.cshtml";
+}
+
+<div class="container d-flex align-items-center justify-content-center min-vh-100 py-5">
+    <div class="card shadow-lg border-0 rounded-4 overflow-hidden" style="max-width: 600px; width: 100%;">
+        <div class="card-header text-center py-4 bg-white border-0">
+            <h2 class="fw-bold text-success mb-0"><i class="fas fa-user-plus me-2"></i>Crear Cuenta</h2>
+            <p class="text-muted small">Únete a nuestra plataforma de salud</p>
+        </div>
+        <div class="card-body px-5 py-3">
+            <form asp-action="Register">
+                <div asp-validation-summary="ModelOnly" class="alert alert-danger mb-3 py-2 small rounded-3"></div>
+
+                <div class="row g-3 mb-3">
+                    <div class="col-md-6">
+                        <div class="form-floating">
+                            <input asp-for="Nombre" class="form-control rounded-3" id="inputNombre" placeholder="Tu Nombre" />
+                            <label for="inputNombre" class="text-muted"><i class="fas fa-user me-2"></i>Nombre</label>
+                            <span asp-validation-for="Nombre" class="text-danger small"></span>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="form-floating">
+                            <input asp-for="Dni" class="form-control rounded-3" id="inputDni" placeholder="DNI" />
+                            <label for="inputDni" class="text-muted"><i class="fas fa-id-card me-2"></i>DNI</label>
+                            <span asp-validation-for="Dni" class="text-danger small"></span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-floating mb-3">
+                    <input asp-for="Email" class="form-control rounded-3" id="inputEmail" placeholder="name@example.com" />
+                    <label for="inputEmail" class="text-muted"><i class="fas fa-envelope me-2"></i>Correo Electrónico</label>
+                    <span asp-validation-for="Email" class="text-danger small"></span>
+                </div>
+
+                <div class="form-floating mb-3">
+                    <input asp-for="Password" type="password" class="form-control rounded-3" id="inputPassword" placeholder="Contraseña" />
+                    <label for="inputPassword" class="text-muted"><i class="fas fa-lock me-2"></i>Contraseña</label>
+                    <span asp-validation-for="Password" class="text-danger small"></span>
+                </div>
+                
+                <input type="hidden" asp-for="Rol" value="Cliente" />
+
+                <div class="d-grid mt-4">
+                    <button type="submit" class="btn btn-success btn-lg rounded-pill shadow-sm bg-gradient border-0 fw-bold">
+                        REGISTRARSE
+                    </button>
+                </div>
+                
+                <div class="d-grid mt-2 text-center">
+                    <a asp-action="Login" class="btn btn-link text-decoration-none text-muted">
+                        <i class="fas fa-arrow-left me-1"></i> Volver al Login
+                    </a>
+                </div>
+            </form>
+        </div>
+        <div class="card-footer bg-light text-center py-3 border-0">
+             <small class="text-muted">Al registrarte aceptas nuestros términos y condiciones.</small>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+}

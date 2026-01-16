@@ -1,0 +1,55 @@
+@{
+    ViewData["Title"] = "Panel de Turnos";
+}
+
+<div class="row justify-content-center">
+    <div class="col-lg-10">
+        <!-- Hero Section -->
+        <div class="hero-section text-center text-white mb-5 animate__animated animate__fadeIn">
+            <h2><i class="fas fa-calendar-alt me-3"></i>Panel de Paciente</h2>
+            <p class="mb-0">Gestiona tus consultas médicas de forma rápida y sencilla.</p>
+        </div>
+
+        <div class="row g-4 justify-content-center">
+            <!-- Card: Mis Turnos -->
+            <div class="col-md-5">
+                <a asp-action="Listado" class="text-decoration-none">
+                    <div class="dashboard-card card-agenda h-100">
+                        <div class="card-body">
+                            <div class="icon-box">
+                                <i class="fas fa-history"></i>
+                            </div>
+                            <h5 class="card-title">Mis Turnos</h5>
+                            <p class="card-text">Consulta el historial y estado de tus reservas.</p>
+                            <span class="btn btn-custom btn-primary-custom">Ver Mis Turnos</span>
+                        </div>
+                    </div>
+                </a>
+            </div>
+
+            <!-- Card: Nuevo Turno -->
+            <div class="col-md-5">
+                <a asp-action="SeleccionarProfesional" class="text-decoration-none">
+                    <div class="dashboard-card card-pacientes h-100">
+                        <div class="card-body">
+                            <div class="icon-box" style="background: rgba(16, 185, 129, 0.1); color: #10b981;">
+                                <i class="fas fa-plus-circle"></i>
+                            </div>
+                            <h5 class="card-title">Nuevo Turno</h5>
+                            <p class="card-text">Agenda una nueva consulta profesional.</p>
+                            <span class="btn btn-custom btn-primary-custom" style="background-color: #10b981; border-color: #10b981;">Reservar Turno</span>
+                        </div>
+                    </div>
+                </a>
+            </div>
+        </div>
+
+        <div class="row justify-content-center mt-5">
+            <div class="col-md-4 text-center">
+                <a asp-controller="Account" asp-action="Logout" class="btn btn-outline-danger btn-custom w-100">
+                    <i class="fas fa-sign-out-alt me-2"></i>Cerrar Sesión
+                </a>
+            </div>
+        </div>
+    </div>
+</div>

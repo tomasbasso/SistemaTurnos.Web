@@ -1,0 +1,205 @@
+@{
+    ViewData["Title"] = "Calendario de Turnos";
+}
+
+<div class="row justify-content-center animate__animated animate__fadeIn">
+    <div class="col-12">
+        <!-- Calendar Card -->
+        <div class="card shadow-lg border-0 rounded-4 overflow-hidden" style="min-height: 85vh;">
+            <div class="card-body p-0">
+                <div id="calendar" class="h-100 p-3 p-md-4"></div>
+            </div>
+            
+             <!-- Floating Action Button for mobile or quick return -->
+            <div class="position-absolute bottom-0 end-0 m-4 d-none d-md-block" style="z-index: 100;">
+                 <a asp-action="Index" class="btn btn-dark rounded-circle shadow-lg p-0 d-flex align-items-center justify-content-center" style="width: 50px; height: 50px;" data-bs-toggle="tooltip" title="Volver al Panel">
+                    <i class="fas fa-arrow-left"></i>
+                 </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Detalle Turno -->
+<div class="modal fade" id="turnoModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content rounded-4 border-0 shadow-lg">
+            <div class="modal-header border-0 pb-0 ps-4 pt-4">
+                <h5 class="modal-title fw-bold text-dark" id="modalTitle">Detalle del Turno</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body p-4">
+                <div class="card bg-light border-0 rounded-3 mb-3">
+                    <div class="card-body p-3 d-flex align-items-center">
+                        <div class="rounded-circle bg-white text-primary p-3 shadow-sm me-3 fs-4">
+                             <i class="fas fa-user"></i>
+                        </div>
+                        <div>
+                             <p class="text-xs text-uppercase text-muted fw-bold mb-0">Paciente</p>
+                             <h5 class="mb-0 fw-bold text-dark" id="modalPaciente"></h5>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row g-3">
+                    <div class="col-6">
+                         <div class="p-3 bg-light rounded-3 h-100">
+                             <p class="text-xs text-uppercase text-muted fw-bold mb-1">Servicio</p>
+                             <p class="mb-0 fw-bold text-dark" id="modalServicio"></p>
+                         </div>
+                    </div>
+                     <div class="col-6">
+                         <div class="p-3 bg-light rounded-3 h-100">
+                             <p class="text-xs text-uppercase text-muted fw-bold mb-1">Estado</p>
+                             <span id="modalEstadoBadge" class="badge rounded-pill px-3 py-2"></span>
+                         </div>
+                    </div>
+                </div>
+
+                <div class="mt-4 d-flex align-items-center text-muted border-top pt-3">
+                    <i class="far fa-clock me-2 text-primary"></i>
+                    <span id="modalFechaHora" class="fw-medium"></span>
+                </div>
+            </div>
+            <div class="modal-footer border-0 p-4 pt-0">
+                <button type="button" class="btn btn-outline-secondary rounded-pill px-4" data-bs-dismiss="modal">Cerrar</button>
+                <a id="btnFinalizar" href="#" class="btn btn-primary rounded-pill px-5 shadow-sm">
+                    <i class="fas fa-check-circle me-2"></i> Finalizar Turno
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src='https://cdn.jsdelivr.net/npm/fullcalendar@6.1.8/index.global.min.js'></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            var calendarEl = document.getElementById('calendar');
+            var calendar = new FullCalendar.Calendar(calendarEl, {
+                initialView: 'timeGridWeek', // Default to week view for professionals
+                headerToolbar: {
+                    left: 'prev,next today',
+                    center: 'title',
+                    right: 'dayGridMonth,timeGridWeek,timeGridDay'
+                },
+                locale: 'es',
+                buttonText: {
+                    today:    'Hoy',
+                    month:    'Mes',
+                    week:     'Semana',
+                    day:      'Día',
+                    list:     'Lista'
+                },
+                height: '100%',
+                contentHeight: 'auto',
+                aspectRatio: 1.8,
+                navLinks: true, // can click day/week names to navigate views
+                nowIndicator: true,
+                slotMinTime: '08:00:00',
+                slotMaxTime: '22:00:00',
+                slotDuration: '00:20:00', // 20 min slots
+                expandRows: true, // stretch to height
+                stickyHeaderDates: true,
+                
+                // Styling events
+                eventClassNames: function(arg) {
+                    return [ 'shadow-sm', 'border-0', 'fw-bold', 'py-1', 'px-2' ];
+                },
+
+                events: '@Url.Action("GetEventosCalendario", "Profesional")',
+                eventTimeFormat: { 
+                    hour: '2-digit', 
+                    minute: '2-digit', 
+                    meridiem: false 
+                },
+                eventClick: function(info) {
+                    // Populate Modal
+                    var props = info.event.extendedProps;
+                    
+                    document.getElementById('modalTitle').innerText = 'Turno #' + info.event.id;
+                    document.getElementById('modalPaciente').innerText = props.paciente;
+                    document.getElementById('modalServicio').innerText = props.servicio;
+                    
+                    var startStr = info.event.start.toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
+                    var endStr = info.event.end ? info.event.end.toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'}) : '';
+                    document.getElementById('modalFechaHora').innerText = info.event.start.toLocaleDateString() + ' · ' + startStr + (endStr ? ' - ' + endStr : '');
+
+                    // Badge Logic
+                    var badge = document.getElementById('modalEstadoBadge');
+                    badge.innerText = props.estado;
+                    badge.className = 'badge rounded-pill px-3 py-2'; // reset
+                    if(props.estado === 'Activo') badge.classList.add('bg-success', 'bg-opacity-10', 'text-success');
+                    else if(props.estado === 'Cancelado') badge.classList.add('bg-danger', 'bg-opacity-10', 'text-danger');
+                    else badge.classList.add('bg-secondary', 'bg-opacity-10', 'text-secondary');
+
+                    // Button Logic
+                    var btnFinalizar = document.getElementById('btnFinalizar');
+                    if(props.estado === 'Activo') {
+                        btnFinalizar.style.display = 'inline-flex';
+                        btnFinalizar.href = '/Profesional/FinalizarTurno/' + info.event.id;
+                    } else {
+                        btnFinalizar.style.display = 'none';
+                    }
+
+                    // Show Modal
+                    var modal = new bootstrap.Modal(document.getElementById('turnoModal'));
+                    modal.show();
+                }
+            });
+            calendar.render();
+
+            // Initialize tooltips
+            var tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'))
+            var tooltipList = tooltipTriggerList.map(function (tooltipTriggerEl) {
+                return new bootstrap.Tooltip(tooltipTriggerEl)
+            })
+        });
+    </script>
+    <style>
+        :root {
+            --fc-border-color: #f0f0f0;
+            --fc-today-bg-color: #fff9e6;
+            --fc-now-indicator-color: #ff3b30;
+        }
+
+        /* Clean Look Overrides */
+        .fc { font-family: 'Inter', sans-serif; }
+        .fc-toolbar-title { font-size: 1.75rem !important; font-weight: 800 !important; color: #1a1a1a; letter-spacing: -0.5px; }
+        
+        /* Buttons */
+        .fc-button-primary { 
+            background-color: #f8f9fa !important; 
+            border: 1px solid #e9ecef !important; 
+            color: #495057 !important; 
+            box-shadow: none !important; 
+            font-weight: 600; 
+            border-radius: 12px !important; 
+            padding: 0.4rem 1rem !important;
+            transition: all 0.2s;
+        }
+        .fc-button-primary:hover, .fc-button-primary.fc-button-active { 
+            background-color: var(--primary-color) !important; 
+            color: white !important; 
+            border-color: var(--primary-color) !important;
+            transform: translateY(-1px);
+            box-shadow: 0 4px 6px -1px rgba(var(--primary-rgb), 0.2) !important;
+        }
+        .fc-button-group > .fc-button { margin-left: 5px !important; border-radius: 12px !important; }
+
+        /* Grid */
+        .fc-scrollgrid { border: none !important; }
+        .fc-col-header-cell { background-color: white; padding: 15px 0 !important; border-bottom: 2px solid #f0f0f0 !important; }
+        .fc-col-header-cell-cushion { color: #8898aa; text-transform: uppercase; font-size: 0.75rem; letter-spacing: 1px; font-weight: 700; text-decoration: none !important; }
+        
+        .fc-timegrid-slot { border-bottom: 1px dashed #f5f5f5 !important; }
+        .fc-timegrid-slot-label { font-size: 0.8rem; color: #adb5bd; font-weight: 500; }
+        
+        /* Events */
+        .fc-event { border-radius: 8px !important; font-size: 0.85rem !important; }
+        .fc-v-event { border: none; }
+        
+        /* Today Highlight */
+        .fc-day-today { background-color: rgba(67, 97, 238, 0.02) !important; }
+    </style>
+}

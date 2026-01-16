@@ -1,0 +1,124 @@
+@model IEnumerable<SistemaTurnos.Web.DTOs.AgendaTurnoDto>
+@{
+    ViewData["Title"] = "Mi Agenda";
+    var fecha = (DateTime)ViewData["Fecha"];
+}
+
+<div class="container py-4">
+    <!-- Header -->
+    <div class="row align-items-center mb-4">
+        <div class="col-md-8">
+            <h1 class="h3 mb-1"><i class="fas fa-calendar-check text-primary me-2"></i>Mi Agenda</h1>
+            <p class="text-muted mb-0">Gestiona tus turnos y pacientes del día.</p>
+        </div>
+        <div class="col-md-4 text-end">
+            <a asp-action="Index" class="btn btn-outline-secondary rounded-pill shadow-sm">
+                <i class="fas fa-arrow-left me-1"></i> Volver al Panel
+            </a>
+        </div>
+    </div>
+
+    <!-- Date Navigation -->
+    <div class="card shadow-sm border-0 rounded-4 mb-4">
+        <div class="card-body p-3">
+            <div class="d-flex justify-content-between align-items-center">
+                <a asp-action="Agenda" asp-route-fecha="@fecha.AddDays(-1).ToString("yyyy-MM-dd")" class="btn btn-light rounded-circle shadow-sm" title="Día Anterior">
+                    <i class="fas fa-chevron-left"></i>
+                </a>
+                <div class="text-center">
+                    <h4 class="mb-0 text-primary fw-bold text-capitalize">@fecha.ToString("dddd, dd MMMM yyyy")</h4>
+                    <span class="badge bg-light text-secondary rounded-pill mt-1 border">
+                        @Model.Count() turnos programados
+                    </span>
+                </div>
+                <a asp-action="Agenda" asp-route-fecha="@fecha.AddDays(1).ToString("yyyy-MM-dd")" class="btn btn-light rounded-circle shadow-sm" title="Día Siguiente">
+                    <i class="fas fa-chevron-right"></i>
+                </a>
+            </div>
+        </div>
+    </div>
+
+    @if (!Model.Any())
+    {
+        <div class="text-center py-5 bg-white rounded-4 shadow-sm">
+            <i class="fas fa-calendar-day fa-4x text-muted mb-3 opacity-25 animate__animated animate__pulse animate__infinite"></i>
+            <h5 class="text-muted">No hay turnos para este día</h5>
+            <p class="text-muted small">Disfruta de tu tiempo libre o revisa otros días.</p>
+        </div>
+    }
+    else
+    {
+        <div class="card shadow-sm border-0 rounded-4 overflow-hidden">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="bg-light text-secondary text-uppercase small">
+                        <tr>
+                            <th class="py-3 ps-4">Hora</th>
+                            <th class="py-3">Paciente</th>
+                            <th class="py-3">Servicio</th>
+                            <th class="py-3">Estado</th>
+                            <th class="py-3 text-end pe-4">Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var turno in Model)
+                        {
+                            <tr>
+                                <td class="ps-4 fw-bold text-dark">
+                                    <i class="far fa-clock text-muted me-1 small"></i> @turno.FechaHoraInicio.ToString("HH:mm")
+                                </td>
+                                <td>
+                                    <div class="d-flex align-items-center">
+                                        <div class="bg-primary bg-opacity-10 text-primary rounded-circle d-flex align-items-center justify-content-center me-2" style="width: 35px; height: 35px;">
+                                            <i class="fas fa-user small"></i>
+                                        </div>
+                                        <span class="fw-semibold">@turno.PersonaNombre</span>
+                                    </div>
+                                </td>
+                                <td>
+                                    <span class="text-muted small text-uppercase">@turno.ServicioNombre</span>
+                                </td>
+                                <td>
+                                    @if (turno.Estado == "Activo")
+                                    {
+                                        <span class="badge bg-success bg-opacity-10 text-success border border-success rounded-pill px-3">Activo</span>
+                                    }
+                                    else if (turno.Estado == "Cancelado")
+                                    {
+                                        <span class="badge bg-danger bg-opacity-10 text-danger border border-danger rounded-pill px-3">Cancelado</span>
+                                    }
+                                    else if (turno.Estado == "Finalizado")
+                                    {
+                                        <span class="badge bg-secondary bg-opacity-10 text-secondary border border-secondary rounded-pill px-3">Finalizado</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-dark rounded-pill px-3">@turno.Estado</span>
+                                    }
+                                </td>
+                                <td class="text-end pe-4">
+                                    @if (turno.Estado == "Activo")
+                                    {
+                                        <a asp-action="FinalizarTurno" asp-route-id="@turno.TurnoId" class="btn btn-success btn-sm rounded-pill shadow-sm px-3 me-1 fw-bold">
+                                            <i class="fas fa-check me-1"></i> Finalizar
+                                        </a>
+                                        
+                                        <form asp-action="CancelarTurno" asp-route-id="@turno.TurnoId" method="post" onsubmit="return confirm('¿Confirma cancelar este turno?');" style="display:inline;">
+                                            <button type="submit" class="btn btn-outline-danger btn-sm rounded-pill shadow-sm px-3" title="Cancelar Turno">
+                                                <i class="fas fa-times"></i>
+                                            </button>
+                                        </form>
+                                    }
+                                    else
+                                    {
+                                        <span class="text-muted small fst-italic">Sin acciones</span>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    }
+</div>

@@ -1,0 +1,64 @@
+@model SistemaTurnos.Application.DTOs.NotaClinicaCreateDto
+@{
+    var turno = ViewData["Turno"] as SistemaTurnos.Application.DTOs.TurnoDto;
+    ViewData["Title"] = "Finalizar Turno";
+}
+
+<div class="container mt-4">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card shadow-sm">
+                <div class="card-header bg-success text-white">
+                    <h3 class="mb-0">Finalizar Consulta</h3>
+                </div>
+                <div class="card-body">
+                    
+                    @if(turno != null)
+                    {
+                        <div class="alert alert-light border">
+                            <h5 class="alert-heading text-success"><i class="bi bi-person-check"></i> Datos del Paciente</h5>
+                            <hr>
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <strong>Paciente:</strong> @turno.NombrePaciente
+                                </div>
+                                <div class="col-md-6">
+                                    <strong>Servicio:</strong> @turno.NombreServicio
+                                </div>
+                                <div class="col-md-6 mt-2">
+                                    <strong>Fecha:</strong> @turno.FechaHoraInicio.ToString("g")
+                                </div>
+                            </div>
+                        </div>
+                    }
+
+                    <form asp-action="GuardarNota" method="post" enctype="multipart/form-data">
+                        <input type="hidden" asp-for="TurnoId" />
+
+                        <div class="mb-3">
+                            <label asp-for="Contenido" class="form-label fw-bold">Evolución / Nota Clínica</label>
+                            <textarea asp-for="Contenido" class="form-control" rows="5" placeholder="Escriba aquí los detalles de la consulta, diagnósticos o recomendaciones..."></textarea>
+                            <span asp-validation-for="Contenido" class="text-danger"></span>
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="Archivos" class="form-label fw-bold">Adjuntar Archivos (Imágenes, PDFs)</label>
+                            <input asp-for="Archivos" class="form-control" type="file" multiple />
+                            <div class="form-text">Puede seleccionar múltiples archivos.</div>
+                        </div>
+
+                        <div class="mb-3 form-check">
+                            <input type="checkbox" class="form-check-input" asp-for="VisibleParaPaciente">
+                            <label class="form-check-label" asp-for="VisibleParaPaciente">Visible para el Paciente</label>
+                        </div>
+
+                        <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                            <a asp-action="Agenda" class="btn btn-secondary me-md-2">Cancelar</a>
+                            <button type="submit" class="btn btn-success">Finalizar Turno</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

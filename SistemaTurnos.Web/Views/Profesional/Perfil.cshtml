@@ -1,0 +1,85 @@
+@model SistemaTurnos.Application.DTOs.ProfesionalDto
+
+@{
+    ViewData["Title"] = "Mi Perfil Profesional";
+}
+
+<div class="container-fluid py-4">
+    <!-- Header -->
+    <div class="row align-items-center mb-4">
+        <div class="col-md-8">
+            <h1 class="h3 mb-1"><i class="fas fa-user-md text-primary me-2"></i>Mi Perfil</h1>
+            <p class="text-muted mb-0">Gestiona tu información pública y foto de perfil.</p>
+        </div>
+        <div class="col-md-4 text-end">
+            <a asp-action="Index" class="btn btn-outline-secondary rounded-pill shadow-sm">
+                <i class="fas fa-arrow-left me-1"></i> Volver al Panel
+            </a>
+        </div>
+    </div>
+
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show rounded-4 border-0 shadow-sm" role="alert">
+            <i class="fas fa-check-circle me-2"></i> @TempData["Success"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+
+    <div class="row g-4">
+        <!-- Columna Izquierda: Foto y Datos Básicos -->
+        <div class="col-md-4">
+            <div class="card shadow border-0 rounded-4 text-center h-100">
+                <div class="card-body p-5">
+                    <div class="position-relative d-inline-block mb-4">
+                        <img src="@(string.IsNullOrEmpty(Model.FotoUrl) ? "https://ui-avatars.com/api/?name=" + Model.Nombre + "&size=200&background=random" : Model.FotoUrl)" 
+                             alt="@Model.Nombre" 
+                             class="rounded-circle shadow-lg img-thumbnail"
+                             style="width: 180px; height: 180px; object-fit: cover;">
+                        
+                        <label for="fileUpload" class="btn btn-primary btn-sm rounded-circle position-absolute bottom-0 end-0 shadow" style="width: 40px; height: 40px; display: flex; align-items: center; justify-content: center;">
+                            <i class="fas fa-camera"></i>
+                        </label>
+                    </div>
+
+                    <h4 class="fw-bold text-dark mb-1">@Model.Nombre</h4>
+                    <p class="text-muted small text-uppercase fw-bold mb-3">@Model.Matricula</p>
+                    
+                    <form asp-action="SubirFoto" method="post" enctype="multipart/form-data" id="formFoto">
+                        <input type="file" id="fileUpload" name="archivo" accept="image/*" class="d-none" onchange="document.getElementById('formFoto').submit();">
+                    </form>
+
+                    <div class="d-grid mt-4">
+                         <a href="@(string.IsNullOrEmpty(Model.FotoUrl) ? "#" : Model.FotoUrl)" target="_blank" class="btn btn-outline-light text-dark btn-sm rounded-pill">
+                            <i class="fas fa-expand me-1"></i> Ver Foto Completa
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Columna Derecha: Biografía -->
+        <div class="col-md-8">
+            <div class="card shadow border-0 rounded-4 h-100">
+                <div class="card-header bg-white border-0 pt-4 px-4 pb-0">
+                    <h5 class="fw-bold mb-0"><i class="fas fa-pen-nib text-secondary me-2"></i>Sobre Mí</h5>
+                </div>
+                <div class="card-body p-4">
+                    <form asp-action="GuardarPerfil" method="post">
+                        <div class="mb-4">
+                            <label class="form-label text-muted small fw-bold text-uppercase">Biografía / Presentación</label>
+                            <textarea name="Descripcion" rows="6" class="form-control rounded-3 border-light bg-light shadow-sm" placeholder="Cuenta a tus pacientes sobre tu experiencia, especialidades y enfoque...">@Model.Descripcion</textarea>
+                            <div class="form-text">Esta información será visible para tus pacientes al reservar.</div>
+                        </div>
+
+                        <div class="d-flex justify-content-end pt-2">
+                             <button type="submit" class="btn btn-primary rounded-pill px-4 shadow-sm">
+                                <i class="fas fa-save me-2"></i> Guardar Cambios
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
