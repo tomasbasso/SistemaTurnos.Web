@@ -5,45 +5,100 @@
     Layout = "~/Views/Shared/_AuthLayout.cshtml";
 }
 
-<div class="container d-flex align-items-center justify-content-center min-vh-100 py-5">
-    <div class="card shadow-lg border-0 rounded-4 overflow-hidden" style="max-width: 450px; width: 100%;">
-        <div class="card-header text-center py-4 bg-white border-0">
-            <div class="mb-3">
-                <i class="fas fa-hospital-user fa-3x text-primary animate__animated animate__pulse animate__infinite"></i>
+<div class="container-fluid min-vh-100 d-flex p-0">
+    <div class="row g-0 flex-grow-1">
+        <!-- Left Side: Visual Branding - Only visible on md screens and up -->
+        <div class="col-md-6 col-lg-7 d-none d-md-flex align-items-center justify-content-center bg-primary position-relative overflow-hidden">
+            <!-- Background & Overlay -->
+            <div class="position-absolute top-0 start-0 w-100 h-100" style="background: linear-gradient(135deg, #0d6efd 0%, #0043a8 100%);"></div>
+            <div class="position-absolute top-0 start-0 w-100 h-100 opacity-50" style="background-image: url('https://images.unsplash.com/photo-1505751172876-fa1923c5c528?auto=format&fit=crop&q=80'); background-size: cover; background-position: center;"></div>
+            
+            <!-- Content -->
+            <div class="position-relative text-white text-center p-5 animate__animated animate__fadeInLeft">
+                 <div class="mb-4">
+                    <span class="bg-white text-primary rounded-circle d-inline-flex align-items-center justify-content-center shadow-lg" style="width: 80px; height: 80px;">
+                        <i class="fas fa-heartbeat fa-3x"></i>
+                    </span>
+                </div>
+                <h1 class="display-4 fw-bold mb-3">Tu Salud, Nuestra Prioridad</h1>
+                <p class="lead opacity-75 mb-0">Gestiona tus turnos médicos de manera rápida, fácil y segura.</p>
             </div>
-            <h2 class="fw-bold text-dark mb-0">Bienvenido</h2>
-            <p class="text-muted small">Ingresa a tu cuenta para continuar</p>
+            
+            <!-- Decor shapes -->
+            <div class="position-absolute bottom-0 start-0 w-100">
+                 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 320">
+                  <path fill="#ffffff" fill-opacity="1" d="M0,64L48,80C96,96,192,128,288,128C384,128,480,96,576,90.7C672,85,768,107,864,133.3C960,160,1056,192,1152,197.3C1248,203,1344,181,1392,170.7L1440,160L1440,320L1392,320C1344,320,1248,320,1152,320C1056,320,960,320,864,320C768,320,672,320,576,320C480,320,384,320,288,320C192,320,96,320,48,320L0,320Z"></path>
+                </svg>
+            </div>
         </div>
-        <div class="card-body px-4 py-3">
-            <form asp-action="Login">
-                <div asp-validation-summary="ModelOnly" class="alert alert-danger mb-3 py-2 small rounded-3"></div>
 
-                <div class="form-floating mb-3">
-                    <input asp-for="Email" class="form-control rounded-3" id="inputEmail" placeholder="nombre@ejemplo.com" />
-                    <label for="inputEmail" class="text-muted"><i class="fas fa-envelope me-2"></i>Correo Electrónico</label>
-                    <span asp-validation-for="Email" class="text-danger small ms-1"></span>
+        <!-- Right Side: Login Form -->
+        <div class="col-md-6 col-lg-5 d-flex align-items-center justify-content-center bg-white">
+            <div class="w-100 p-5 p-lg-0 animate__animated animate__fadeInRight" style="max-width: 420px;">
+                
+                <div class="text-center mb-5 d-md-none">
+                     <i class="fas fa-heartbeat fa-3x text-primary"></i>
                 </div>
 
-                <div class="form-floating mb-3">
-                    <input asp-for="Password" type="password" class="form-control rounded-3" id="inputPassword" placeholder="Contraseña" />
-                    <label for="inputPassword" class="text-muted"><i class="fas fa-lock me-2"></i>Contraseña</label>
-                    <span asp-validation-for="Password" class="text-danger small ms-1"></span>
+                <div class="mb-5">
+                    <h2 class="fw-bold text-dark display-6">Bienvenido de nuevo</h2>
+                    <p class="text-muted">Por favor, ingresa tus credenciales.</p>
                 </div>
 
-                <div class="d-grid mt-4">
-                    <button type="submit" class="btn btn-primary btn-lg rounded-pill shadow-sm bg-gradient border-0 fw-bold">
-                        INGRESAR
-                    </button>
+                <form asp-action="Login">
+                    <div asp-validation-summary="ModelOnly" class="alert alert-danger mb-4 border-0 shadow-sm rounded-3 small"></div>
+
+                    <div class="form-floating mb-3">
+                        <input asp-for="Email" class="form-control bg-light border-0 rounded-3" id="emailInput" placeholder="name@example.com" />
+                        <label for="emailInput" class="text-muted">Correo Electrónico</label>
+                        <span asp-validation-for="Email" class="text-danger small"></span>
+                    </div>
+
+                    <div class="form-floating mb-4">
+                        <input asp-for="Password" type="password" class="form-control bg-light border-0 rounded-3" id="passwordInput" placeholder="Password" />
+                        <label for="passwordInput" class="text-muted">Contraseña</label>
+                        <span asp-validation-for="Password" class="text-danger small"></span>
+                    </div>
+
+                    <div class="d-flex justify-content-between align-items-center mb-4">
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" value="" id="rememberMe">
+                            <label class="form-check-label text-muted small" for="rememberMe">
+                                Recordarme
+                            </label>
+                        </div>
+                        <a href="#" class="text-primary fw-bold small text-decoration-none">¿Olvidaste tu contraseña?</a>
+                    </div>
+
+                    <div class="d-grid mb-4">
+                        <button type="submit" class="btn btn-primary btn-lg rounded-pill shadow fw-bold py-3 text-uppercase fs-6 tracking-wide btn-login-effect">
+                            Iniciar Sesión
+                        </button>
+                    </div>
+
+                    <div class="text-center">
+                        <p class="text-muted small mb-0">¿Aún no tienes cuenta? <a asp-action="Register" class="text-primary fw-bold text-decoration-none ms-1">Regístrate</a></p>
+                    </div>
+                </form>
+
+                <div class="text-center mt-5">
+                    <p class="text-muted small opacity-50">&copy; @DateTime.Now.Year SistemaTurnos. Todos los derechos reservados.</p>
                 </div>
-            </form>
-        </div>
-        <div class="card-footer bg-light text-center py-3 border-0">
-            <p class="mb-0 text-muted small">
-                ¿No tienes una cuenta? <a asp-action="Register" class="text-primary fw-bold text-decoration-none">Regístrate aquí</a>
-            </p>
+            </div>
         </div>
     </div>
 </div>
+
+<style>
+    .tracking-wide { letter-spacing: 0.5px; }
+    .btn-login-effect {
+        transition: all 0.3s ease;
+    }
+    .btn-login-effect:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 5px 15px rgba(13, 110, 253, 0.3) !important;
+    }
+</style>
 
 @section Scripts {
     @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}

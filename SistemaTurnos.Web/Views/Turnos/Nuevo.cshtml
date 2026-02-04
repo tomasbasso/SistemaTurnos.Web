@@ -6,10 +6,34 @@
 
 <div class="row justify-content-center">
     <!-- Hero Section -->
+    <!-- Hero Section -->
     <div class="col-lg-8 text-center mb-5 animate__animated animate__fadeIn">
-        <h2 class="display-5 fw-bold text-primary mb-2"><i class="fas fa-calendar-plus me-3"></i>Nueva Reserva</h2>
+        @if (!string.IsNullOrEmpty(Model.FotoUrl))
+        {
+            <img src="@Model.FotoUrl" class="rounded-circle shadow mb-3 object-fit-cover" width="120" height="120" alt="@Model.NombreProfesional" />
+        }
+        else
+        {
+             <div class="rounded-circle bg-primary bg-opacity-10 d-inline-flex align-items-center justify-content-center text-primary fw-bold mb-3 shadow-sm" style="width: 120px; height: 120px; font-size: 2rem;">
+                @Model.NombreProfesional.Substring(0, 1).ToUpper()
+            </div>
+        }
+        <h2 class="display-5 fw-bold text-primary mb-2">Nueva Reserva</h2>
         <p class="lead text-muted">Agenda tu cita con <strong>@Model.NombreProfesional</strong> en simples pasos.</p>
     </div>
+
+    <!-- About Section -->
+    @if (!string.IsNullOrEmpty(Model.Descripcion))
+    {
+        <div class="col-lg-8 animate__animated animate__fadeInUp">
+            <div class="card border-0 shadow-sm rounded-4 mb-4">
+                <div class="card-body p-4">
+                    <h5 class="fw-bold text-dark mb-3"><i class="fas fa-user-md text-primary me-2"></i>Sobre Mí</h5>
+                    <p class="text-muted mb-0" style="white-space: pre-line;">@Model.Descripcion</p>
+                </div>
+            </div>
+        </div>
+    }
 
     <!-- Booking Card -->
     <div class="col-lg-8">
@@ -85,7 +109,7 @@
             const $fechaInput = $('#FechaBusqueda');
             const $slotsContainer = $('#slots-container');
             const $hiddenInput = $('#FechaHoraInicio');
-            const $btnConfirmar = $('#btnConfirmar');
+            const $btnConfirmar = $('#btn-confirmar');
             const profesionalId = @Model.ProfesionalId;
 
             function loadSlots() {

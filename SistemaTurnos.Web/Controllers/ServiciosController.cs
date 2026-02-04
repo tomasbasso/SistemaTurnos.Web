@@ -22,13 +22,14 @@ namespace SistemaTurnos.Web.Controllers
         }
 
         [HttpPost]
-        public async Task<IActionResult> Create(string nombre, int duracion, decimal precio)
+        public async Task<IActionResult> Create(string nombre, string descripcion, int duracion, decimal precio)
         {
             try
             {
                 var dto = new ServicioCreateDto
                 {
                     Nombre = nombre,
+                    Descripcion = descripcion,
                     DuracionMinutos = duracion,
                     Precio = precio
                 };
@@ -43,13 +44,14 @@ namespace SistemaTurnos.Web.Controllers
         }
 
         [HttpPost]
-        public async Task<IActionResult> Edit(int id, string nombre, int duracion, decimal precio)
+        public async Task<IActionResult> Edit(int id, string nombre, string descripcion, int duracion, decimal precio)
         {
              try
             {
                 var dto = new ServicioUpdateDto
                 {
                     Nombre = nombre,
+                    Descripcion = descripcion,
                     DuracionMinutos = duracion,
                     Precio = precio
                 };

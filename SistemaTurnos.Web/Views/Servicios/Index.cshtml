@@ -72,6 +72,7 @@
                                     <button class="btn btn-outline-secondary btn-sm rounded-pill me-1 btn-edit" 
                                             data-id="@item.Id"
                                             data-nombre="@item.Nombre"
+                                            data-descripcion="@item.Descripcion"
                                             data-duracion="@item.DuracionMinutos"
                                             data-precio="@item.Precio"
                                             data-bs-toggle="modal" 
@@ -111,6 +112,10 @@
                         <label class="form-label fw-bold small text-muted">Nombre del Servicio</label>
                         <input type="text" name="nombre" class="form-control bg-light border-0" required placeholder="Ej: Consulta General" />
                     </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-bold small text-muted">Descripción</label>
+                        <textarea name="descripcion" class="form-control bg-light border-0" rows="3" placeholder="Breve descripción del servicio..."></textarea>
+                    </div>
                     <div class="row g-3 mb-4">
                         <div class="col-6">
                             <label class="form-label fw-bold small text-muted">Duración (min)</label>
@@ -144,6 +149,10 @@
                     <div class="mb-3">
                         <label class="form-label fw-bold small text-muted">Nombre</label>
                         <input type="text" name="nombre" id="editNombre" class="form-control bg-light border-0" required />
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-bold small text-muted">Descripción</label>
+                        <textarea name="descripcion" id="editDescripcion" class="form-control bg-light border-0" rows="3"></textarea>
                     </div>
                     <div class="row g-3 mb-4">
                         <div class="col-6">
@@ -195,6 +204,7 @@
             var btn = event.relatedTarget;
             modalEdit.querySelector('#editId').value = btn.getAttribute('data-id');
             modalEdit.querySelector('#editNombre').value = btn.getAttribute('data-nombre');
+            modalEdit.querySelector('#editDescripcion').value = btn.getAttribute('data-descripcion');
             modalEdit.querySelector('#editDuracion').value = btn.getAttribute('data-duracion');
             modalEdit.querySelector('#editPrecio').value = btn.getAttribute('data-precio');
         });

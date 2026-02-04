@@ -1,39 +1,55 @@
+using System;
 using System.Collections.Generic;
 using System.Net.Http;
+using System.Net.Http.Headers;
 using System.Text.Json;
 using System.Threading.Tasks;
+using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.Logging;
 using SistemaTurnos.Application.DTOs;
+
+using System.Text.Json.Serialization;
 
 namespace SistemaTurnos.Web.Services
 {
     public class PersonaService : IPersonaService
     {
-        private readonly HttpClient _httpClient;
+        private readonly HttpClient _client;
         private readonly ILogger<PersonaService> _logger;
         private readonly JsonSerializerOptions _jsonOptions;
+        private readonly IHttpContextAccessor _httpContextAccessor;
 
-        public PersonaService(HttpClient httpClient, ILogger<PersonaService> logger)
+        public PersonaService(IHttpClientFactory httpClientFactory, ILogger<PersonaService> logger, IHttpContextAccessor httpContextAccessor)
         {
-            _httpClient = httpClient;
+            _client = httpClientFactory.CreateClient("TurnosApi");
             _logger = logger;
-            _jsonOptions = new JsonSerializerOptions { PropertyNameCaseInsensitive = true };
+            _httpContextAccessor = httpContextAccessor;
+            _jsonOptions = new JsonSerializerOptions 
+            { 
+                PropertyNameCaseInsensitive = true,
+                Converters = { new JsonStringEnumConverter() }
+            };
         }
 
         public async Task<IEnumerable<PersonaDto>> GetPacientesByProfesionalAsync(int profesionalId)
         {
-            try
+            SetToken();
+            var response = await _client.GetAsync($"api/personas/profesional/{profesionalId}");
+            
+            if (!response.IsSuccessStatusCode)
             {
-                var response = await _httpClient.GetAsync($"api/personas/profesional/{profesionalId}");
-                response.EnsureSuccessStatusCode();
+                var error = await response.Content.ReadAsStringAsync();
+                throw new Exception($"Error API ({response.StatusCode}): {error}");
+            }
 
-                var content = await response.Content.ReadAsStringAsync();
+            var content = await response.Content.ReadAsStringAsync();
+            try 
+            {
                 return JsonSerializer.Deserialize<IEnumerable<PersonaDto>>(content, _jsonOptions) ?? new List<PersonaDto>();
             }
-            catch (Exception ex)
+            catch (JsonException ex)
             {
-                _logger.LogError(ex, $"Error parsing patients for professional {profesionalId}");
-                return new List<PersonaDto>();
+                throw new Exception($"Error deserializando pacientes: {ex.Message}. Content: {content}");
             }
         }
 
@@ -41,7 +57,8 @@ namespace SistemaTurnos.Web.Services
         {
              try
             {
-                var response = await _httpClient.GetAsync($"api/personas/{id}");
+                SetToken();
+                var response = await _client.GetAsync($"api/personas/{id}");
                 if (!response.IsSuccessStatusCode) return null;
 
                 var content = await response.Content.ReadAsStringAsync();
@@ -51,6 +68,19 @@ namespace SistemaTurnos.Web.Services
             {
                 _logger.LogError(ex, $"Error fetching person {id}");
                 return null;
+            }
+        }
+
+        private void SetToken()
+        {
+            var context = _httpContextAccessor.HttpContext;
+            if (context?.User?.Identity?.IsAuthenticated == true)
+            {
+                var claim = context.User.FindFirst("AccessToken");
+                if (claim != null)
+                {
+                     _client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", claim.Value);
+                }
             }
         }
     }

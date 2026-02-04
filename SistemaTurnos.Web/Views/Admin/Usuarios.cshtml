@@ -84,6 +84,12 @@
                                         <i class="fas fa-stethoscope me-1"></i> Profesional
                                     </span>
                                 }
+                                else if (item.Rol.ToString() == "Secretario")
+                                {
+                                    <span class="badge bg-warning bg-opacity-10 text-dark rounded-pill px-3 py-2">
+                                        <i class="fas fa-user-edit me-1"></i> Secretario
+                                    </span>
+                                }
                                 else if (item.Rol.ToString() == "Administrador")
                                 {
                                     <span class="badge bg-danger bg-opacity-10 text-danger rounded-pill px-3 py-2">
@@ -98,15 +104,62 @@
                                 }
                             </td>
                             <td class="pe-4 text-end">
-                                @if (item.Rol.ToString() != "Profesional" && item.Rol.ToString() != "Administrador")
+                                @if (item.Rol.ToString() != "Profesional" && item.Rol.ToString() != "Administrador" && item.Rol.ToString() != "Secretario")
                                 {
-                                    <button class="btn btn-outline-primary btn-sm rounded-pill btn-promover" 
-                                            data-id="@item.Id" 
-                                            data-nombre="@item.Nombre"
-                                            data-bs-toggle="modal" 
-                                            data-bs-target="#modalPromover">
-                                        <i class="fas fa-user-md me-1"></i> Promover
+                                    <form asp-action="PromoverASecretario" method="post" class="d-inline">
+                                        <input type="hidden" name="personaId" value="@item.Id" />
+                                        <button type="submit" class="btn btn-outline-warning text-dark btn-sm rounded-pill" onclick="return confirm('¿Seguro que deseas promover a este usuario a Secretario?');">
+                                            <i class="fas fa-key me-1"></i> Secretario
+                                        </button>
+                                    </form>
+
+                                    <button type="button" class="btn btn-outline-primary btn-sm rounded-pill" data-bs-toggle="modal" data-bs-target="#modalPromover" data-id="@item.Id" data-nombre="@item.Nombre">
+                                        <i class="fas fa-user-tie me-1"></i> Profesional
                                     </button>
+                                }
+                                @if (item.Rol.ToString() == "Profesional" && item.ProfesionalId.HasValue)
+                                {
+                                    /* Logic to show Disable/Enable would require knowing if they are active. 
+                                       However, PersonaDto doesn't carry 'Active' status of the Professional entity specifically, 
+                                       usually logic delete sets IsActive=false. 
+                                       We might need to fetch that or assume button behavior.
+                                       If the API logic returns only Active professionals in some lists, but here we list Users (Personas).
+                                       Personas are active. The Professional entity might be inactive.
+                                       
+                                       WAIT. Getting 'Usuarios' returns Personas. 
+                                       We need to know if the LINKED Professional is active.
+                                       Currently PersonaDto does not have 'ProfesionalActivo' bool.
+                                       
+                                       Easiest approach: Show both or handle logic. 
+                                       Actually, let's assume if it is listed here as 'Profesional', the Persona is active.
+                                       The requirement is to disable the *Professional* profile? Or the User?
+                                       "desabilitar a los profesionales". logical delete on Professional table.
+                                       
+                                       The current API `PersonaRepository` filters `Where(p => p.Activo)`.
+                                       So the PERSONA is active.
+                                       The Professional entity might be inactive even if Persona is active.
+                                       We need 'ProfesionalActivo' in PersonaDto to show the correct button.
+                                       
+                                       Let's add `ProfesionalActivo` to PersonaDto quickly to be perfect.
+                                    */
+                                    @if(item.ProfesionalActivo)
+                                    {
+                                         <form asp-action="DesactivarProfesional" method="post" class="d-inline">
+                                            <input type="hidden" name="profesionalId" value="@item.ProfesionalId" />
+                                            <button type="submit" class="btn btn-outline-danger btn-sm rounded-pill" onclick="return confirm('¿Seguro que deseas desactivar este profesional? No aparecerá en los turnos.');">
+                                                <i class="fas fa-ban me-1"></i> Desactivar
+                                            </button>
+                                        </form>
+                                    }
+                                    else
+                                    {
+                                         <form asp-action="ReactivarProfesional" method="post" class="d-inline">
+                                            <input type="hidden" name="profesionalId" value="@item.ProfesionalId" />
+                                            <button type="submit" class="btn btn-outline-success btn-sm rounded-pill" onclick="return confirm('¿Seguro que deseas reactivar este profesional?');">
+                                                <i class="fas fa-check-circle me-1"></i> Reactivar
+                                            </button>
+                                        </form>
+                                    }
                                 }
                             </td>
                         </tr>

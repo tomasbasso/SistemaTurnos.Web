@@ -3,6 +3,11 @@ var builder = WebApplication.CreateBuilder(args);
 // Add services to the container.
 builder.Services.AddControllersWithViews();
 
+builder.Services.Configure<Microsoft.AspNetCore.Http.Features.FormOptions>(options =>
+{
+    options.MultipartBodyLengthLimit = 10 * 1024 * 1024; // 10MB
+});
+
 builder.Services.AddAuthentication(Microsoft.AspNetCore.Authentication.Cookies.CookieAuthenticationDefaults.AuthenticationScheme)
     .AddCookie(options =>
     {
@@ -26,6 +31,7 @@ builder.Services.AddScoped<SistemaTurnos.Web.Services.IBloqueoTiempoService, Sis
 builder.Services.AddScoped<SistemaTurnos.Web.Services.IHistorialService, SistemaTurnos.Web.Services.HistorialService>();
 builder.Services.AddScoped<SistemaTurnos.Web.Services.IPersonaService, SistemaTurnos.Web.Services.PersonaService>();
 builder.Services.AddScoped<SistemaTurnos.Web.Services.IUsuarioService, SistemaTurnos.Web.Services.UsuarioService>();
+builder.Services.AddScoped<SistemaTurnos.Web.Services.IAdminService, SistemaTurnos.Web.Services.AdminService>();
 
 var app = builder.Build();
 

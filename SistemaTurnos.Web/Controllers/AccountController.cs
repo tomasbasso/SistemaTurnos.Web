@@ -53,6 +53,10 @@ namespace SistemaTurnos.Web.Controllers
 
                 await HttpContext.SignInAsync(CookieAuthenticationDefaults.AuthenticationScheme, principal);
 
+                // Set Welcome Message
+                TempData["WelcomeUser"] = result.User.Nombre;
+                TempData["UserRole"] = result.User.Rol.ToString();
+
                 if (result.User.Rol == SistemaTurnos.Domain.Enums.Rol.Profesional)
                 {
                     return RedirectToAction("Index", "Profesional");

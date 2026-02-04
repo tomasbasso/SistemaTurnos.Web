@@ -6,9 +6,9 @@
     <div class="col-lg-10">
         <!-- Hero Section -->
         <div class="hero-section text-center text-white mb-5 animate__animated animate__fadeIn">
-            <h2><i class="fas fa-stethoscope me-3"></i>Panel Profesional</h2>
-            <p class="mb-3">Bienvenido a tu espacio de gestión. Aquí puedes controlar tu agenda y configuración.</p>
-            <a asp-action="Perfil" class="btn btn-light rounded-pill px-4 shadow-sm text-primary fw-bold">
+            <h2 class="display-5 fw-bold"><i class="fas fa-user-md me-3"></i>Panel Profesional</h2>
+            <p class="lead opacity-90 mb-4">Bienvenido a tu espacio de gestión. Controla tu agenda y configuración.</p>
+            <a asp-action="Perfil" class="btn btn-light rounded-pill px-4 shadow-sm text-primary fw-bold hover-scale">
                 <i class="fas fa-user-circle me-2"></i>Mi Perfil
             </a>
         </div>
@@ -17,16 +17,16 @@
             <!-- Card: Mi Agenda -->
             <div class="col-md-6 col-lg-3">
                 <a asp-action="Agenda" class="text-decoration-none">
-                    <div class="dashboard-card card-agenda h-100">
-                        <div class="card-body">
-                            <div class="icon-box">
-                                <i class="fas fa-calendar-check"></i>
+                    <div class="card h-100 border-0 shadow-sm rounded-4 overflow-hidden hover-lift transition-all">
+                        <div class="card-body p-4 text-center">
+                            <div class="mb-3 d-inline-block p-3 rounded-circle bg-primary bg-opacity-10 text-primary">
+                                <i class="fas fa-calendar-check fa-2x"></i>
                             </div>
-                            <h5 class="card-title">Mi Agenda</h5>
-                            <p class="card-text">Visualiza hoy o ve al Calendario completo.</p>
-                            <div class="d-grid gap-2 w-100">
-                                <span class="btn btn-custom btn-primary-custom">Ver Hoy</span>
-                                <a asp-action="Calendario" class="btn btn-outline-primary btn-sm rounded-pill">Ver Calendario Mensual</a>
+                            <h5 class="card-title fw-bold text-dark mb-2">Mi Agenda</h5>
+                            <p class="card-text text-muted small mb-4">Visualiza tus turnos del día o el calendario completo.</p>
+                            <div class="d-grid gap-2">
+                                <span class="btn btn-primary rounded-pill btn-sm fw-bold">Ver Hoy</span>
+                                <a asp-action="Calendario" class="btn btn-outline-primary rounded-pill btn-sm">Mensual</a>
                             </div>
                         </div>
                     </div>
@@ -36,66 +36,72 @@
             <!-- Card: Mis Pacientes -->
             <div class="col-md-6 col-lg-3">
                 <a asp-action="Pacientes" class="text-decoration-none">
-                    <div class="dashboard-card card-pacientes h-100">
-                        <div class="card-body">
-                            <div class="icon-box">
-                                <i class="fas fa-user-injured"></i>
+                    <div class="card h-100 border-0 shadow-sm rounded-4 overflow-hidden hover-lift transition-all">
+                        <div class="card-body p-4 text-center">
+                            <div class="mb-3 d-inline-block p-3 rounded-circle bg-success bg-opacity-10 text-success">
+                                <i class="fas fa-user-injured fa-2x"></i>
                             </div>
-                            <h5 class="card-title">Mis Pacientes</h5>
-                            <p class="card-text">Historial clínico y listado de pacientes.</p>
-                            <span class="btn btn-custom btn-primary-custom" style="background-color: #10b981; border-color: #10b981;">Ver Pacientes</span>
+                            <h5 class="card-title fw-bold text-dark mb-2">Mis Pacientes</h5>
+                            <p class="card-text text-muted small mb-4">Historial clínico y listado de pacientes.</p>
+                            <div class="d-grid">
+                                <span class="btn btn-success rounded-pill btn-sm fw-bold">Ver Pacientes</span>
+                            </div>
                         </div>
                     </div>
                 </a>
             </div>
 
-            <!-- Card: Mis Horarios -->
+            <!-- Card: Horarios -->
             <div class="col-md-6 col-lg-3">
                 <a asp-action="Horarios" class="text-decoration-none">
-                    <div class="dashboard-card card-horarios h-100">
-                        <div class="card-body">
-                            <div class="icon-box">
-                                <i class="fas fa-clock"></i>
+                    <div class="card h-100 border-0 shadow-sm rounded-4 overflow-hidden hover-lift transition-all">
+                        <div class="card-body p-4 text-center">
+                            <div class="mb-3 d-inline-block p-3 rounded-circle bg-danger bg-opacity-10 text-danger">
+                                <i class="fas fa-clock fa-2x"></i>
                             </div>
-                            <h5 class="card-title">Horarios</h5>
-                            <p class="card-text">Configura tu disponibilidad semanal.</p>
-                            <span class="btn btn-custom btn-primary-custom" style="background-color: #f72585; border-color: #f72585;">Editar Horarios</span>
+                            <h5 class="card-title fw-bold text-dark mb-2">Horarios</h5>
+                            <p class="card-text text-muted small mb-4">Configura tu disponibilidad semanal.</p>
+                            <div class="d-grid">
+                                <span class="btn btn-danger rounded-pill btn-sm fw-bold">Editar Horarios</span>
+                            </div>
                         </div>
                     </div>
                 </a>
             </div>
 
-            <!-- Card: Mis Servicios -->
+            <!-- Card: Servicios -->
             <div class="col-md-6 col-lg-3">
                 <a asp-action="Servicios" class="text-decoration-none">
-                    <div class="dashboard-card card-servicios h-100">
-                        <div class="card-body">
-                            <div class="icon-box">
-                                <i class="fas fa-briefcase-medical"></i>
+                    <div class="card h-100 border-0 shadow-sm rounded-4 overflow-hidden hover-lift transition-all">
+                        <div class="card-body p-4 text-center">
+                            <div class="mb-3 d-inline-block p-3 rounded-circle bg-info bg-opacity-10 text-info">
+                                <i class="fas fa-briefcase-medical fa-2x"></i>
                             </div>
-                            <h5 class="card-title">Servicios</h5>
-                            <p class="card-text">Administra tus prestaciones médicas.</p>
-                            <span class="btn btn-custom btn-primary-custom" style="background-color: #4cc9f0; border-color: #4cc9f0;">Ver Servicios</span>
+                            <h5 class="card-title fw-bold text-dark mb-2">Servicios</h5>
+                            <p class="card-text text-muted small mb-4">Administra tus prestaciones médicas.</p>
+                            <div class="d-grid">
+                                <span class="btn btn-info text-white rounded-pill btn-sm fw-bold">Ver Servicios</span>
+                            </div>
                         </div>
                     </div>
                 </a>
             </div>
 
-            <!-- Card: Bloqueos (Optional/Secondary) -->
-            <div class="col-md-12 mt-4">
+            <!-- Card: Bloqueos -->
+            <div class="col-md-12 mt-2">
                 <a asp-controller="Bloqueo" asp-action="Index" class="text-decoration-none">
-                    <div class="dashboard-card card-bloqueos">
-                        <div class="card-body flex-row justify-content-between text-start p-4">
+                    <div class="card border-0 shadow-sm rounded-4 overflow-hidden hover-lift transition-all bg-warning bg-opacity-10">
+                        <div class="card-body p-4 d-flex align-items-center justify-content-between">
                             <div class="d-flex align-items-center">
-                                <div class="icon-box mb-0 me-4" style="width: 60px; height: 60px; font-size: 1.5rem;">
-                                    <i class="fas fa-ban"></i>
+                                <div class="me-3 p-3 rounded-circle bg-white text-warning shadow-sm">
+                                    <i class="fas fa-ban fa-2x"></i>
                                 </div>
                                 <div>
-                                    <h5 class="card-title mb-1">Bloqueos y Excepciones</h5>
-                                    <p class="card-text mb-0">Gestiona tus días no laborables o vacaciones.</p>
+                                    <h5 class="card-title fw-bold text-dark mb-1">Bloqueos y Excepciones</h5>
+                                    <p class="card-text text-muted small mb-0">Gestiona tus días no laborables o vacaciones.</p>
                                 </div>
                             </div>
-                            <span class="btn btn-custom btn-primary-custom align-self-center" style="background-color: #ff9f1c; border-color: #ff9f1c;">Gestión Rápida</span>
+                            <span class="btn btn-warning text-white rounded-pill fw-bold shadow-sm px-4">Gestión Rápida</span>
                         </div>
                     </div>
                 </a>
@@ -104,10 +110,18 @@
 
         <div class="row justify-content-center mt-5">
             <div class="col-md-4 text-center">
-                <a asp-controller="Account" asp-action="Logout" class="btn btn-outline-danger btn-custom w-100">
+                <a asp-controller="Account" asp-action="Logout" class="btn btn-outline-danger rounded-pill w-100 hover-scale">
                     <i class="fas fa-sign-out-alt me-2"></i>Cerrar Sesión
                 </a>
             </div>
         </div>
     </div>
 </div>
+
+<style>
+    .hover-lift { transition: transform 0.3s ease, box-shadow 0.3s ease; }
+    .hover-lift:hover { transform: translateY(-5px); box-shadow: 0 10px 20px rgba(0,0,0,0.1) !important; }
+    .hover-scale { transition: transform 0.2s; }
+    .hover-scale:hover { transform: scale(1.05); }
+    .transition-all { transition: all 0.3s ease; }
+</style>

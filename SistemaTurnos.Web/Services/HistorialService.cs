@@ -10,11 +10,13 @@ namespace SistemaTurnos.Web.Services
         private readonly HttpClient _client;
         private readonly IHttpContextAccessor _httpContextAccessor;
         private readonly JsonSerializerOptions _jsonOptions;
+        private readonly ILogger<HistorialService> _logger;
 
-        public HistorialService(IHttpClientFactory httpClientFactory, IHttpContextAccessor httpContextAccessor)
+        public HistorialService(IHttpClientFactory httpClientFactory, IHttpContextAccessor httpContextAccessor, ILogger<HistorialService> logger)
         {
             _client = httpClientFactory.CreateClient("TurnosApi");
             _httpContextAccessor = httpContextAccessor;
+            _logger = logger;
             _jsonOptions = new JsonSerializerOptions
             {
                 PropertyNameCaseInsensitive = true,
@@ -43,7 +45,6 @@ namespace SistemaTurnos.Web.Services
             }
 
             // The API expects the files in "Archivos" and the rest as form fields.
-            // Adjusting endpoint if necessary. Based on HistorialController: [HttpPost("turnos/{turnoId}")]
             var response = await _client.PostAsync($"api/historial/turnos/{dto.TurnoId}", content);
 
             if (response.IsSuccessStatusCode)
@@ -51,10 +52,9 @@ namespace SistemaTurnos.Web.Services
                 return await response.Content.ReadFromJsonAsync<NotaClinicaDto>(_jsonOptions);
             }
             
-            // Log error?
             var error = await response.Content.ReadAsStringAsync();
-            Console.WriteLine($"Error uploading note: {error}");
-            return null;
+            _logger.LogError($"Error uploading note: {response.StatusCode} - {error}");
+            throw new Exception($"Error al crear nota: {response.ReasonPhrase}. Detalles: {error}");
         }
 
         public async Task<IEnumerable<NotaClinicaDto>> GetByTurnoIdAsync(int turnoId, string? token = null)
@@ -66,6 +66,9 @@ namespace SistemaTurnos.Web.Services
                 var result = await response.Content.ReadFromJsonAsync<IEnumerable<NotaClinicaDto>>(_jsonOptions);
                 return result ?? new List<NotaClinicaDto>();
             }
+            
+            var error = await response.Content.ReadAsStringAsync();
+            _logger.LogError($"Error getting notes for turn {turnoId}: {response.StatusCode} - {error}");
             return new List<NotaClinicaDto>();
         }
 
@@ -78,7 +81,11 @@ namespace SistemaTurnos.Web.Services
                 var result = await response.Content.ReadFromJsonAsync<IEnumerable<NotaClinicaDto>>(_jsonOptions);
                 return result ?? new List<NotaClinicaDto>();
             }
-            return new List<NotaClinicaDto>();
+
+            var error = await response.Content.ReadAsStringAsync();
+            _logger.LogError($"Error getting history for person {personaId}: {response.StatusCode} - {error}");
+            // Throw so controller knows
+            throw new Exception($"No se pudo obtener el historial: {response.StatusCode} - {error}");
         }
 
         private void SetToken(string? token)

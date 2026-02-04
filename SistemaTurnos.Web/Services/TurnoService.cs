@@ -36,6 +36,25 @@ namespace SistemaTurnos.Web.Services
             return new List<TurnoDto>();
         }
 
+        public async Task<IEnumerable<TurnoDto>> GetAgendaGlobalAsync(DateTime? desde, DateTime? hasta, string? token = null)
+        {
+            SetToken(token);
+            var query = "api/turnos/agenda-global";
+            var queryParams = new List<string>();
+            if (desde.HasValue) queryParams.Add($"desde={desde.Value:yyyy-MM-dd}");
+            if (hasta.HasValue) queryParams.Add($"hasta={hasta.Value:yyyy-MM-dd}");
+            if (queryParams.Any()) query += "?" + string.Join("&", queryParams);
+
+            var response = await _client.GetAsync(query);
+
+            if (response.IsSuccessStatusCode)
+            {
+                var result = await response.Content.ReadFromJsonAsync<IEnumerable<TurnoDto>>(_jsonOptions);
+                return result ?? new List<TurnoDto>();
+            }
+            return new List<TurnoDto>();
+        }
+
         public async Task<IEnumerable<TurnoDto>> GetMisTurnosAsync(string? token = null)
         {
             SetToken(token);
@@ -69,6 +88,17 @@ namespace SistemaTurnos.Web.Services
                 return await response.Content.ReadFromJsonAsync<TurnoDto>(_jsonOptions);
             }
             // Handle error?
+            return null;
+        }
+
+        public async Task<TurnoDto?> CrearSecretariaAsync(TurnoCreateBySecretariaDto dto, string? token = null)
+        {
+            SetToken(token);
+            var response = await _client.PostAsJsonAsync("api/turnos/secretaria", dto);
+            if (response.IsSuccessStatusCode)
+            {
+                return await response.Content.ReadFromJsonAsync<TurnoDto>(_jsonOptions);
+            }
             return null;
         }
 

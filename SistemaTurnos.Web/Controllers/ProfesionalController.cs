@@ -65,14 +65,45 @@ namespace SistemaTurnos.Web.Controllers
         }
 
         [HttpPost]
-        public async Task<IActionResult> GuardarHorario(HorarioTrabajoCreateDto dto)
+        public async Task<IActionResult> GuardarHorario(HorarioTrabajoCreateDto dto, DateTime? FechaInicio, DateTime? FechaFin)
         {
              if (TryGetProfesionalId(out int profesionalId))
              {
-                 var (result, error) = await _horarioService.CreateAsync(profesionalId, dto);
-                 if (result == null)
+                 if (FechaInicio.HasValue && FechaFin.HasValue)
                  {
-                     TempData["Error"] = error ?? "Error desconocido al guardar el horario.";
+                     if (FechaInicio > FechaFin)
+                     {
+                         TempData["Error"] = "La fecha de inicio debe ser menor o igual a la fecha de fin.";
+                         return RedirectToAction("Horarios");
+                     }
+
+                     var current = FechaInicio.Value;
+                     while (current <= FechaFin.Value)
+                     {
+                         dto.Fecha = current;
+                         // Logic implies DayOfWeek inside service will be ignored/overwritten by Fecha, but let's be safe
+                         dto.DiaSemana = current.DayOfWeek; 
+                         
+                         var (result, error) = await _horarioService.CreateAsync(profesionalId, dto);
+                         if (result == null)
+                         {
+                             TempData["Error"] = $"Error al guardar horario para el {current:dd/MM}: {error}";
+                             return RedirectToAction("Horarios");
+                         }
+                         
+                         current = current.AddDays(1);
+                     }
+                     TempData["Success"] = "Horarios guardados correctamente.";
+                 }
+                 else
+                 {
+                     // Recurring
+                     dto.Fecha = null;
+                     var (result, error) = await _horarioService.CreateAsync(profesionalId, dto);
+                     if (result == null)
+                     {
+                         TempData["Error"] = error ?? "Error desconocido al guardar el horario.";
+                     }
                  }
              }
              return RedirectToAction("Horarios");
@@ -149,7 +180,17 @@ namespace SistemaTurnos.Web.Controllers
             if (dto.TurnoId == 0) return BadRequest("ID de turno inválido");
 
             // 1. Save the note
-            await _historialService.CrearNotaAsync(dto);
+            try
+            {
+                await _historialService.CrearNotaAsync(dto);
+            }
+            catch (Exception ex)
+            {
+                TempData["Error"] = "Error al guardar la nota: " + ex.Message;
+                // Redirect back to FinalizarTurno to retry? Or Agenda?
+                // Let's redirect to FinalizarTurno
+                return RedirectToAction("FinalizarTurno", new { id = dto.TurnoId });
+            }
 
             // 2. Mark turn as Finished
             await _turnoService.FinalizarAsync(dto.TurnoId);
@@ -162,7 +203,17 @@ namespace SistemaTurnos.Web.Controllers
         {
             if (TryGetProfesionalId(out int profesionalId))
             {
-                var pacientes = await _personaService.GetPacientesByProfesionalAsync(profesionalId);
+                IEnumerable<PersonaDto> pacientes;
+                try
+                {
+                    pacientes = await _personaService.GetPacientesByProfesionalAsync(profesionalId);
+                }
+                catch (Exception ex)
+                {
+                    TempData["Error"] = ex.Message;
+                    pacientes = new List<PersonaDto>();
+                }
+                
                 return View(pacientes);
             }
             return RedirectToAction("Index");
@@ -175,7 +226,16 @@ namespace SistemaTurnos.Web.Controllers
              var paciente = await _personaService.GetByIdAsync(id);
              if (paciente == null) return NotFound();
 
-             var notas = await _historialService.GetByPersonaIdAsync(id);
+             IEnumerable<NotaClinicaDto> notas;
+             try
+             {
+                 notas = await _historialService.GetByPersonaIdAsync(id);
+             }
+             catch(Exception ex)
+             {
+                 TempData["Error"] = ex.Message;
+                 notas = new List<NotaClinicaDto>();
+             }
              
              ViewData["Paciente"] = paciente;
              return View(notas);

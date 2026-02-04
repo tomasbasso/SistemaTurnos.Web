@@ -1,0 +1,263 @@
+@using SistemaTurnos.Application.DTOs
+@using SistemaTurnos.Domain.Enums
+@model IEnumerable<TurnoDto>
+
+@{
+    ViewData["Title"] = "Agenda Global";
+    var currentDate = (DateTime)ViewData["CurrentDate"];
+    var currentView = (string)ViewData["CurrentView"];
+    var startDate = (DateTime)ViewData["StartDate"];
+    var endDate = (DateTime)ViewData["EndDate"];
+
+    var prevDate = currentView == "month" ? currentDate.AddMonths(-1) : 
+                   currentView == "week" ? currentDate.AddDays(-7) : 
+                   currentDate.AddDays(-1);
+    
+    var nextDate = currentView == "month" ? currentDate.AddMonths(1) : 
+                   currentView == "week" ? currentDate.AddDays(7) : 
+                   currentDate.AddDays(1);
+}
+
+<div class="container-fluid py-4 animate__animated animate__fadeIn">
+    <!-- Header & Controls -->
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-center mb-4 gap-3">
+        <div>
+            <h2 class="fw-bold text-dark mb-1"><i class="fas fa-calendar-alt text-primary me-2"></i>Agenda Global</h2>
+            <p class="text-muted mb-0">Gestión de turnos de todos los profesionales.</p>
+        </div>
+        
+        <div class="d-flex align-items-center bg-white rounded-pill shadow-sm p-1 border">
+             <a href="@Url.Action("Agenda", new { view = currentView, date = prevDate.ToString("yyyy-MM-dd") })" class="btn btn-icon btn-light rounded-circle text-primary">
+                <i class="fas fa-chevron-left"></i>
+            </a>
+            
+            <div class="px-3 fw-bold text-dark" style="min-width: 200px; text-align: center;">
+                @if (currentView == "day")
+                {
+                    <span class="d-block text-uppercase small text-muted">@currentDate.ToString("dddd")</span>
+                    <span class="fs-5">@currentDate.ToString("dd MMMM yyyy")</span>
+                }
+                else if (currentView == "week")
+                {
+                    <span class="d-block text-uppercase small text-muted">Semana</span>
+                    <span class="fs-6">@startDate.ToString("dd MMM") - @endDate.ToString("dd MMM yyyy")</span>
+                }
+                else
+                {
+                    <span class="fs-5">@currentDate.ToString("MMMM yyyy")</span>
+                }
+            </div>
+
+             <a href="@Url.Action("Agenda", new { view = currentView, date = nextDate.ToString("yyyy-MM-dd") })" class="btn btn-icon btn-light rounded-circle text-primary">
+                <i class="fas fa-chevron-right"></i>
+            </a>
+        </div>
+
+        <div class="btn-group bg-white rounded-pill shadow-sm p-1 border" role="group">
+            <a href="@Url.Action("Agenda", new { view = "day", date = currentDate.ToString("yyyy-MM-dd") })" class="btn btn-sm rounded-pill px-3 @(currentView == "day" ? "btn-primary" : "btn-light text-muted")">Día</a>
+            <a href="@Url.Action("Agenda", new { view = "week", date = currentDate.ToString("yyyy-MM-dd") })" class="btn btn-sm rounded-pill px-3 @(currentView == "week" ? "btn-primary" : "btn-light text-muted")">Semana</a>
+            <a href="@Url.Action("Agenda", new { view = "month", date = currentDate.ToString("yyyy-MM-dd") })" class="btn btn-sm rounded-pill px-3 @(currentView == "month" ? "btn-primary" : "btn-light text-muted")">Mes</a>
+        </div>
+        
+        <div class="d-flex gap-2">
+            <a asp-action="Index" class="btn btn-outline-secondary rounded-pill shadow-sm px-4">
+                <i class="fas fa-arrow-left me-2"></i>Volver
+            </a>
+            <a asp-action="ReservarSecretaria" class="btn btn-primary rounded-pill shadow-sm px-4">
+                <i class="fas fa-plus me-2"></i>Nuevo Turno
+            </a>
+        </div>
+    </div>
+
+    <!-- Calendar View -->
+    <div class="card border-0 shadow-lg rounded-4 overflow-hidden" style="min-height: 600px;">
+        <div class="card-body p-0">
+            @if (currentView == "month")
+            {
+                /* MONTH VIEW */
+                var daysInMonth = DateTime.DaysInMonth(currentDate.Year, currentDate.Month);
+                var firstDayOfMonth = new DateTime(currentDate.Year, currentDate.Month, 1);
+                var startDayOfWeek = (int)firstDayOfMonth.DayOfWeek; // 0 = Sunday
+                if (startDayOfWeek == 0) startDayOfWeek = 7; // Make Monday = 1
+                
+                <div class="d-grid" style="grid-template-columns: repeat(7, 1fr); text-align: center; border-bottom: 1px solid #eee;">
+                    @foreach (var dayName in new[] { "Lun", "Mar", "Mié", "Jue", "Vie", "Sáb", "Dom" })
+                    {
+                        <div class="py-3 fw-bold text-muted bg-light">@dayName</div>
+                    }
+                </div>
+                
+                <div class="d-grid" style="grid-template-columns: repeat(7, 1fr); min-height: 600px;">
+                    @for (int i = 1; i < startDayOfWeek; i++)
+                    {
+                        <div class="border-end border-bottom bg-light opacity-50"></div>
+                    }
+                    
+                    @for (int day = 1; day <= daysInMonth; day++)
+                    {
+                        var date = new DateTime(currentDate.Year, currentDate.Month, day);
+                        var isToday = date.Date == DateTime.Today;
+                        var turnosDia = Model.Where(t => t.FechaHoraInicio.Date == date.Date);
+                        
+                        <div class="border-end border-bottom p-2 position-relative hover-cell @(isToday ? "bg-primary bg-opacity-10" : "")" style="min-height: 100px;">
+                            <span class="badge rounded-circle @(isToday ? "bg-primary" : "text-muted") mb-1" style="width: 25px; height: 25px; display: inline-flex; align-items: center; justify-content: center;">@day</span>
+                            
+                            <div class="mt-1 d-flex flex-column gap-1 overflow-auto" style="max-height: 80px;">
+                                @foreach (var turno in turnosDia.OrderBy(t => t.FechaHoraInicio))
+                                {
+                                    <div class="badge bg-white text-start text-truncate border shadow-sm p-1 d-block" 
+                                         style="color: #444; cursor: pointer; border-left: 3px solid @GetStatusColor(turno.Estado) !important;"
+                                         data-bs-toggle="tooltip" title="@turno.FechaHoraInicio.ToString("HH:mm") - @turno.NombrePaciente (@turno.NombreProfesional)">
+                                        <small class="fw-bold d-block text-primary">@turno.FechaHoraInicio.ToString("HH:mm")</small>
+                                        <span class="d-block text-truncate">@turno.NombrePaciente</span>
+                                    </div>
+                                }
+                            </div>
+                        </div>
+                    }
+                    
+                    @for (int i = 0; i < (42 - (startDayOfWeek - 1 + daysInMonth)) % 7; i++)
+                    {
+                         <div class="border-end border-bottom bg-light opacity-50"></div>
+                    }
+                </div>
+            }
+            else if (currentView == "week")
+            {
+                /* WEEK VIEW */
+                var weekDays = Enumerable.Range(0, 7).Select(i => startDate.AddDays(i)).ToList();
+                var startHour = 8;
+                var endHour = 20;
+
+                <div class="d-grid" style="grid-template-columns: 60px repeat(7, 1fr); min-height: 800px;">
+                   <!-- Header Row -->
+                   <div class="border-end border-bottom bg-light"></div> <!-- Corner -->
+                   @foreach (var day in weekDays)
+                   {
+                       var isToday = day.Date == DateTime.Today;
+                       <div class="text-center py-2 border-end border-bottom bg-light @(isToday ? "text-primary fw-bold" : "text-muted")">
+                           <div class="small text-uppercase">@day.ToString("ddd")</div>
+                           <div class="fs-4">@day.Day</div>
+                       </div>
+                   }
+
+                   <!-- Time Rows -->
+                   @for (int hour = startHour; hour <= endHour; hour++)
+                   {
+                       <div class="text-end pe-2 py-1 border-end border-bottom text-muted small position-relative" style="height: 60px;">
+                           <span style="top: -10px; position:relative;">@hour:00</span>
+                       </div>
+                       
+                       @foreach (var day in weekDays)
+                       {
+                           var turnosHora = Model.Where(t => t.FechaHoraInicio.Date == day.Date && t.FechaHoraInicio.Hour == hour);
+                           
+                           <div class="border-end border-bottom position-relative p-1" style="height: 60px;">
+                                @foreach (var turno in turnosHora)
+                                {
+                                    var minutes = turno.FechaHoraInicio.Minute;
+                                    var duration = turno.DuracionMinutos;
+                                    var height = duration; // 1 min = 1px approx if 60px height/hour? No, need calc.
+                                    // If row height is 60px, then 1 min = 1px.
+                                    
+                                    <div class="position-absolute rounded shadow-sm p-1 small lh-1 overflow-hidden" 
+                                         style="top: @(minutes)px; height: @(duration)px; left: 2px; right: 2px; background-color: #e3f2fd; border-left: 3px solid @GetStatusColor(turno.Estado); z-index: 10; font-size: 0.75rem;"
+                                         data-bs-toggle="popover" data-bs-trigger="hover" title="Turno" 
+                                         data-bs-content="Paciente: @turno.NombrePaciente<br>Prof: @turno.NombreProfesional<br>Servicio: @turno.NombreServicio">
+                                        <div class="fw-bold text-truncate">@turno.NombrePaciente</div>
+                                        <div class="text-truncate text-muted">@turno.NombreProfesional</div>
+                                    </div>
+                                }
+                           </div>
+                       }
+                   }
+                </div>
+            }
+            else
+            {
+               /* DAY VIEW */
+                var startHour = 8;
+                var endHour = 20;
+                
+                <div class="d-flex flex-column" style="min-height: 600px;">
+                     @for (int hour = startHour; hour <= endHour; hour++)
+                     {
+                         var turnosHora = Model.Where(t => t.FechaHoraInicio.Hour == hour);
+                         
+                         <div class="d-flex border-bottom" style="min-height: 80px;">
+                             <div class="text-end pe-3 py-2 text-muted fw-bold border-end" style="width: 80px;">@hour:00</div>
+                             <div class="flex-grow-1 position-relative p-2 bg-light bg-opacity-10">
+                                 @foreach (var turno in turnosHora)
+                                 {
+                                     var top = (turno.FechaHoraInicio.Minute / 60.0) * 100; // Percentage top? No, fixed height.
+                                     // Let's just stack them for simple Day View or use same absolute logic
+                                     // Stacking is safer for overlaps in simple grid.
+                                     
+                                     <div class="card mb-2 border-0 shadow-sm" style="border-left: 4px solid @GetStatusColor(turno.Estado) !important;">
+                                         <div class="card-body p-2 d-flex justify-content-between align-items-center">
+                                             <div>
+                                                 <span class="badge bg-light text-primary border me-2">@turno.FechaHoraInicio.ToString("HH:mm") - @turno.FechaHoraInicio.AddMinutes(turno.DuracionMinutos).ToString("HH:mm")</span>
+                                                 <span class="fw-bold text-dark me-2">@turno.NombrePaciente</span>
+                                                 <small class="text-muted"><i class="fas fa-user-md me-1"></i>@turno.NombreProfesional</small>
+                                             </div>
+                                             <div class="d-flex gap-2">
+                                                 <span class="badge @GetStatusBadgeClass(turno.Estado)">@turno.Estado</span>
+                                                  @if(turno.Estado == EstadoTurno.Activo) {
+                                                      <form asp-action="Cancelar" asp-route-id="@turno.Id" method="post" class="d-inline">
+                                                          <button type="submit" class="btn btn-sm btn-outline-danger py-0 px-2" onclick="return confirm('¿Cancelar?')"><i class="fas fa-times"></i></button>
+                                                      </form>
+                                                  }
+                                             </div>
+                                         </div>
+                                     </div>
+                                 }
+                             </div>
+                         </div>
+                     }
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+@functions {
+    public string GetStatusColor(EstadoTurno estado)
+    {
+        return estado switch
+        {
+            EstadoTurno.Activo => "#0d6efd", // Primary
+            EstadoTurno.Finalizado => "#198754", // Success
+            EstadoTurno.Cancelado => "#dc3545", // Danger
+            _ => "#6c757d" // Secondary
+        };
+    }
+    
+    public string GetStatusBadgeClass(EstadoTurno estado)
+    {
+         return estado switch
+        {
+            EstadoTurno.Activo => "bg-primary", 
+            EstadoTurno.Finalizado => "bg-success", 
+            EstadoTurno.Cancelado => "bg-danger", 
+            _ => "bg-secondary" 
+        };
+    }
+}
+
+<style>
+    .hover-cell:hover { background-color: #f8f9fa; cursor: pointer; }
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-thumb { background-color: #dee2e6; border-radius: 4px; }
+</style>
+
+<script>
+    var tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'))
+    var tooltipList = tooltipTriggerList.map(function (tooltipTriggerEl) {
+      return new bootstrap.Tooltip(tooltipTriggerEl)
+    })
+    
+     var popoverTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="popover"]'))
+    var popoverList = popoverTriggerList.map(function (popoverTriggerEl) {
+      return new bootstrap.Popover(popoverTriggerEl, { html: true })
+    })
+</script>

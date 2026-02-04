@@ -31,9 +31,21 @@
     <div class="card shadow-sm border-0 rounded-4 mb-5 border-warning border-top border-5">
         <div class="card-body p-4">
             <h5 class="card-title fw-bold mb-4 text-dark"><i class="fas fa-plus-circle me-2 text-warning"></i>Agregar Nuevo Horario</h5>
-            <form asp-action="GuardarHorario" method="post">
+            <form asp-action="GuardarHorario" method="post" id="horarioForm">
+                <div class="mb-3">
+                    <div class="form-check form-check-inline">
+                        <input class="form-check-input" type="radio" name="mode" id="modeWeekly" value="weekly" checked onchange="toggleMode()">
+                        <label class="form-check-label" for="modeWeekly">Semanal Recurrente</label>
+                    </div>
+                    <div class="form-check form-check-inline">
+                        <input class="form-check-input" type="radio" name="mode" id="modeRange" value="range" onchange="toggleMode()">
+                        <label class="form-check-label" for="modeRange">Rango de Fechas / Día Específico</label>
+                    </div>
+                </div>
+
                 <div class="row g-3 align-items-center">
-                    <div class="col-md-4">
+                    <!-- Weekly Input -->
+                    <div class="col-md-4" id="divDiaSemana">
                         <div class="form-floating">
                             <select name="DiaSemana" class="form-select rounded-3 text-capitalize" id="diaSelect">
                                 @foreach (DayOfWeek dia in Enum.GetValues(typeof(DayOfWeek)))
@@ -44,6 +56,21 @@
                             <label for="diaSelect">Día de la Semana</label>
                         </div>
                     </div>
+
+                    <!-- Range Inputs -->
+                    <div class="col-md-2" id="divFechaInicio" style="display:none;">
+                         <div class="form-floating">
+                            <input type="date" name="FechaInicio" class="form-control rounded-3" id="fechaInicio" />
+                            <label for="fechaInicio">Desde</label>
+                        </div>
+                    </div>
+                    <div class="col-md-2" id="divFechaFin" style="display:none;">
+                         <div class="form-floating">
+                            <input type="date" name="FechaFin" class="form-control rounded-3" id="fechaFin" />
+                            <label for="fechaFin">Hasta</label>
+                        </div>
+                    </div>
+
                     <div class="col-md-3">
                         <div class="form-floating">
                             <input type="time" name="HoraInicio" class="form-control rounded-3" id="horaInicio" required />
@@ -56,7 +83,7 @@
                             <label for="horaFin">Hora Fin</label>
                         </div>
                     </div>
-                    <div class="col-md-2">
+                    <div class="col-md-2"> <!-- Adjusted col size logic might be needed if fields appear/disappear, but Row will wrap -->
                         <button type="submit" class="btn btn-warning w-100 h-100 rounded-3 text-white fw-bold shadow-sm py-3 py-md-2">
                             <i class="fas fa-save me-1"></i> Guardar
                         </button>
@@ -96,9 +123,19 @@
                             {
                                 <tr>
                                     <td class="ps-4">
-                                        <span class="badge bg-primary bg-opacity-10 text-primary rounded-pill px-3 py-2 text-capitalize">
-                                            @spanishCulture.DateTimeFormat.GetDayName(h.DiaSemana)
-                                        </span>
+                                        @if (h.Fecha.HasValue)
+                                        {
+                                            <span class="badge bg-success bg-opacity-10 text-success rounded-pill px-3 py-2">
+                                                <i class="fas fa-calendar-day me-1"></i> @h.Fecha.Value.ToString("dd/MM/yyyy")
+                                                <small>(@spanishCulture.DateTimeFormat.GetDayName(h.Fecha.Value.DayOfWeek))</small>
+                                            </span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge bg-primary bg-opacity-10 text-primary rounded-pill px-3 py-2 text-capitalize">
+                                                <i class="fas fa-sync me-1"></i> @spanishCulture.DateTimeFormat.GetDayName(h.DiaSemana)
+                                            </span>
+                                        }
                                     </td>
                                     <td class="fw-bold text-dark">@h.HoraInicio</td>
                                     <td class="fw-bold text-dark">@h.HoraFin</td>
@@ -119,3 +156,29 @@
         </div>
     </div>
 </div>
+
+@section Scripts {
+    <script>
+        function toggleMode() {
+            var isWeekly = document.getElementById('modeWeekly').checked;
+            
+            var divDia = document.getElementById('divDiaSemana');
+            var divInicio = document.getElementById('divFechaInicio');
+            var divFin = document.getElementById('divFechaFin');
+            
+            if (isWeekly) {
+                divDia.style.display = 'block';
+                divInicio.style.display = 'none';
+                divFin.style.display = 'none';
+                
+                // Reset dates
+                document.getElementById('fechaInicio').value = '';
+                document.getElementById('fechaFin').value = '';
+            } else {
+                divDia.style.display = 'none';
+                divInicio.style.display = 'block';
+                divFin.style.display = 'block';
+            }
+        }
+    </script>
+}

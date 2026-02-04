@@ -1,8 +1,101 @@
 ﻿@{
-    ViewData["Title"] = "Home Page";
+    ViewData["Title"] = "Bienvenido";
 }
 
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
+<div class="text-center py-5">
+    <!-- Hero Section -->
+    <div class="mb-5 animate__animated animate__fadeInDown">
+        <div class="mb-4">
+            <span class="bg-primary text-white rounded-circle d-inline-flex align-items-center justify-content-center shadow-lg" style="width: 100px; height: 100px;">
+                <i class="fas fa-heartbeat fa-4x"></i>
+            </span>
+        </div>
+        <h1 class="display-3 fw-bold text-dark mb-3">Sistema de Turnos</h1>
+        <p class="lead text-muted mx-auto" style="max-width: 600px;">
+            Gestiona tu salud de forma simple, rápida y segura. Conectamos pacientes con profesionales de confianza.
+        </p>
+    </div>
+
+    <!-- Action Cards -->
+    <div class="row justify-content-center g-4 animate__animated animate__fadeInUp animate__delay-1s">
+        @if (!User.Identity.IsAuthenticated)
+        {
+            <div class="col-md-5 col-lg-4">
+                <a asp-controller="Account" asp-action="Login" class="text-decoration-none">
+                    <div class="card h-100 border-0 shadow-sm hover-lift card-hover-effect p-4">
+                        <div class="card-body">
+                            <i class="fas fa-sign-in-alt fa-3x text-primary mb-3"></i>
+                            <h3 class="h4 fw-bold text-dark">Iniciar Sesión</h3>
+                            <p class="text-muted small">Accede a tu cuenta para gestionar tus turnos y perfil.</p>
+                        </div>
+                    </div>
+                </a>
+            </div>
+            <div class="col-md-5 col-lg-4">
+                <a asp-controller="Account" asp-action="Register" class="text-decoration-none">
+                    <div class="card h-100 border-0 shadow-sm hover-lift card-hover-effect p-4">
+                        <div class="card-body">
+                            <i class="fas fa-user-plus fa-3x text-success mb-3"></i>
+                            <h3 class="h4 fw-bold text-dark">Registrarse</h3>
+                            <p class="text-muted small">¿Nuevo por aquí? Crea una cuenta en segundos.</p>
+                        </div>
+                    </div>
+                </a>
+            </div>
+        }
+        else
+        {
+            <div class="col-md-6 col-lg-5">
+                 @if (User.IsInRole("Administrador"))
+                {
+                     <a asp-controller="Admin" asp-action="Index" class="text-decoration-none">
+                        <div class="card h-100 border-0 shadow-lg hover-lift card-hover-effect p-5 bg-primary text-white">
+                            <div class="card-body">
+                                <i class="fas fa-cogs fa-4x mb-4 text-white-50"></i>
+                                <h2 class="fw-bold">Panel de Administración</h2>
+                                <p class="opacity-75">Gestionar usuarios, servicios y sistema.</p>
+                            </div>
+                        </div>
+                    </a>
+                }
+                else if (User.IsInRole("Profesional"))
+                {
+                     <a asp-controller="Profesional" asp-action="Index" class="text-decoration-none">
+                        <div class="card h-100 border-0 shadow-lg hover-lift card-hover-effect p-5 bg-primary text-white">
+                            <div class="card-body">
+                                <i class="fas fa-user-md fa-4x mb-4 text-white-50"></i>
+                                <h2 class="fw-bold">Mi Consultorio</h2>
+                                <p class="opacity-75">Ver agenda, pacientes y turnos.</p>
+                            </div>
+                        </div>
+                    </a>
+                }
+                else
+                {
+                    <a asp-controller="Turnos" asp-action="Index" class="text-decoration-none">
+                        <div class="card h-100 border-0 shadow-lg hover-lift card-hover-effect p-5 bg-primary text-white">
+                            <div class="card-body">
+                                <i class="fas fa-calendar-check fa-4x mb-4 text-white-50"></i>
+                                <h2 class="fw-bold">Mis Turnos</h2>
+                                <p class="opacity-75">Reserva nuevos turnos o revisa tu historial.</p>
+                            </div>
+                        </div>
+                    </a>
+                }
+            </div>
+        }
+    </div>
 </div>
+
+<style>
+    .card-hover-effect {
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+    .card-hover-effect:hover {
+        transform: translateY(-10px);
+        box-shadow: 0 1rem 3rem rgba(0,0,0,.175) !important;
+    }
+    .hover-lift {
+        cursor: pointer;
+    }
+</style>

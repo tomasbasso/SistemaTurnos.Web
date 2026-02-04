@@ -13,5 +13,7 @@ namespace SistemaTurnos.Web.Services
         Task<string?> SubirFotoAsync(int profesionalId, IFormFile file, string? token = null);
         Task<ProfesionalDto?> GetByIdAsync(int id, string? token = null);
         Task<ProfesionalDto> CrearAsync(ProfesionalCreateDto dto, string? token = null);
+        Task EliminarAsync(int id, string? token = null);
+        Task ReactivarAsync(int id, string? token = null);
     }
 }

@@ -52,6 +52,12 @@ namespace SistemaTurnos.Web.Services
              return null;
         }
 
+        public async Task UpdateAsync(int id, PersonaUpdateDto dto, string? token = null)
+        {
+            SetToken(token);
+            await _client.PutAsJsonAsync($"api/personas/{id}", dto);
+        }
+
         private void SetToken(string? token)
         {
             if (string.IsNullOrEmpty(token))

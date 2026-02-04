@@ -1,40 +1,165 @@
 @using SistemaTurnos.Application.DTOs
+@using SistemaTurnos.Domain.Enums
 @model IEnumerable<TurnoDto>
 
 @{
-    ViewData["Title"] = "Turnos";
+    ViewData["Title"] = "Mis Turnos";
 }
 
-<h1>Listado de Turnos</h1>
+<div class="container py-4">
+    <!-- Header -->
+    <div class="row align-items-center mb-5 animate__animated animate__fadeInDown">
+        <div class="col-md-8">
+            <h1 class="h3 fw-bold text-dark mb-2"><i class="fas fa-calendar-check text-primary me-2"></i>Mis Turnos</h1>
+            <p class="text-muted mb-0">Historial completo de tus consultas y reservas médicas.</p>
+        </div>
+        <div class="col-md-4 text-md-end mt-3 mt-md-0">
+            <a asp-action="SeleccionarProfesional" class="btn btn-primary rounded-pill shadow-sm px-4 fw-bold">
+                <i class="fas fa-plus me-2"></i>Nuevo Turno
+            </a>
+        </div>
+    </div>
 
-<table class="table table-striped">
-    <thead>
-        <tr>
-            <th>Fecha</th>
-            <th>Profesional</th>
-            <th>Servicio</th>
-            <th>Estado</th>
-            <th>Acciones</th>
-        </tr>
-    </thead>
-    <tbody>
-        @foreach (var item in Model)
-        {
-            <tr>
-                <td>@item.FechaHoraInicio.ToString("dd/MM/yyyy HH:mm")</td>
-                <td>@(item.NombreProfesional ?? "Desconocido")</td>
-                <td>@(item.NombreServicio ?? "Desconocido")</td>
-                <td>@item.Estado</td>
-                <td>
-                    <div class="btn-group" role="group">
-                        <a href="#" class="btn btn-primary btn-sm">Ver</a>
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show rounded-3 shadow-sm mb-4" role="alert">
+            <i class="fas fa-check-circle me-2"></i> @TempData["SuccessMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+
+    @if (!Model.Any())
+    {
+        <div class="text-center py-5 bg-white rounded-4 shadow-sm animate__animated animate__fadeIn">
+            <div class="mb-3">
+                <i class="far fa-calendar-times fa-4x text-muted opacity-25"></i>
+            </div>
+            <h4 class="text-muted fw-bold">No tienes turnos registrados</h4>
+            <p class="text-muted mb-4">Aún no has realizado ninguna reserva.</p>
+            <a asp-action="SeleccionarProfesional" class="btn btn-outline-primary rounded-pill px-4">
+                Reservar Ahora
+            </a>
+        </div>
+    }
+    else
+    {
+        <div class="row g-4">
+            @foreach (var item in Model.OrderByDescending(t => t.FechaHoraInicio))
+            {
+                var estadoClass = item.Estado switch
+                {
+                    EstadoTurno.Activo => "bg-primary text-white",
+                    EstadoTurno.Finalizado => "bg-success text-white",
+                    EstadoTurno.Cancelado => "bg-danger text-white",
+                    _ => "bg-secondary text-white"
+                };
+
+                var estadoIcon = item.Estado switch
+                {
+                    EstadoTurno.Activo => "fa-clock",
+                    EstadoTurno.Finalizado => "fa-clipboard-check",
+                    EstadoTurno.Cancelado => "fa-times-circle",
+                    _ => "fa-question-circle"
+                };
+
+                <div class="col-md-6 col-lg-4 animate__animated animate__fadeInUp">
+                    <div class="card h-100 border-0 shadow-sm rounded-4 overflow-hidden hover-card">
+                        <div class="card-header bg-white border-0 pt-4 px-4 pb-0 d-flex justify-content-between align-items-start">
+                            <span class="badge rounded-pill @estadoClass px-3 py-2 fw-normal">
+                                <i class="fas @estadoIcon me-1"></i> @item.Estado
+                            </span>
+                            <small class="text-muted fw-bold">
+                                <i class="far fa-calendar me-1"></i> @item.FechaHoraInicio.ToString("dd/MM/yyyy")
+                            </small>
+                        </div>
+                        <div class="card-body p-4">
+                            <div class="d-flex align-items-center mb-3">
+                                @if (!string.IsNullOrEmpty(item.FotoProfesional))
+                                {
+                                    <img src="@item.FotoProfesional" alt="@item.NombreProfesional" class="rounded-circle me-3 border border-2 border-primary" style="width: 50px; height: 50px; object-fit: cover;">
+                                }
+                                else
+                                {
+                                    <div class="rounded-circle bg-primary bg-opacity-10 d-flex align-items-center justify-content-center text-primary fw-bold me-3" style="width: 50px; height: 50px;">
+                                        <i class="fas fa-user-md"></i>
+                                    </div>
+                                }
+                                <div>
+                                    <h6 class="fw-bold text-dark mb-0">@(item.NombreProfesional ?? "Profesional")</h6>
+                                    <small class="text-muted d-block">@(item.EspecialidadProfesional ?? "Especialista")</small>
+                                    @if (!string.IsNullOrEmpty(item.MatriculaProfesional))
+                                    {
+                                        <small class="text-secondary" style="font-size: 0.75rem;">M.N. @item.MatriculaProfesional</small>
+                                    }
+                                </div>
+                            </div>
+
+                            @if (!string.IsNullOrEmpty(item.NombrePaciente))
+                            {
+                                <div class="mb-3 ps-2 border-start border-3 border-light">
+                                    <small class="text-uppercase text-muted fw-bold" style="font-size: 0.7rem;">Paciente</small>
+                                    <div class="d-flex align-items-center">
+                                        <span class="text-dark fw-bold me-2">@item.NombrePaciente</span>
+                                        @if (!string.IsNullOrEmpty(item.DniPaciente))
+                                        {
+                                            <span class="badge bg-light text-secondary border">DNI @item.DniPaciente</span>
+                                        }
+                                    </div>
+                                </div>
+                            }
+                            
+                            <h5 class="card-title fw-bold text-primary mb-2">@(item.NombreServicio ?? "Consulta General")</h5>
+                            <div class="d-flex align-items-center text-muted small mb-3">
+                                <span class="me-3" title="Duración: @item.DuracionMinutos min">
+                                    <i class="far fa-clock me-1"></i> @item.FechaHoraInicio.ToString("HH:mm") - @item.FechaHoraInicio.AddMinutes(item.DuracionMinutos).ToString("HH:mm") hs
+                                </span>
+                                <span><i class="fas fa-dollar-sign me-1"></i> @item.Precio.ToString("N2")</span>
+                            </div>
+                        </div>
+                        
+                        <div class="card-footer bg-light border-0 p-4 pt-0">
+                            @if (item.Estado == EstadoTurno.Activo)
+                            {
+                                <hr class="my-3 opacity-10">
+                                <div class="d-flex gap-2">
+                                     <button type="button" class="btn btn-outline-danger btn-sm w-100 rounded-pill" onclick="confirmarCancelacion(@item.Id)">
+                                        <i class="fas fa-ban me-1"></i> Cancelar
+                                    </button>
+                                </div>
+                            }
+                        </div>
                     </div>
-                </td>
-            </tr>
-        }
-    </tbody>
-</table>
-
-<div class="mt-3">
-    <a asp-action="Index" class="btn btn-secondary">Volver al Panel</a>
+                </div>
+            }
+        </div>
+    }
 </div>
+
+<form id="cancelForm" asp-action="Cancelar" method="post">
+    <input type="hidden" name="id" id="cancelId" />
+</form>
+
+<script>
+    function confirmarCancelacion(id) {
+        Swal.fire({
+            title: '¿Cancelar Turno?',
+            text: "Esta acción no se puede deshacer.",
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonColor: '#d33',
+            cancelButtonColor: '#3085d6',
+            confirmButtonText: 'Sí, cancelar',
+            cancelButtonText: 'No, mantener'
+        }).then((result) => {
+            if (result.isConfirmed) {
+                document.getElementById('cancelId').value = id;
+                document.getElementById('cancelForm').submit();
+            }
+        })
+    }
+</script>
+
+<style>
+    .hover-card { transition: transform 0.2s ease, box-shadow 0.2s ease; }
+    .hover-card:hover { transform: translateY(-5px); box-shadow: 0 10px 20px rgba(0,0,0,0.1) !important; }
+</style>

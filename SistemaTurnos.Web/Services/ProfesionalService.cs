@@ -114,6 +114,20 @@ namespace SistemaTurnos.Web.Services
             throw new HttpRequestException($"Error al crear profesional: {response.StatusCode}");
         }
 
+        public async Task EliminarAsync(int id, string? token = null)
+        {
+            SetToken(token);
+            var response = await _client.DeleteAsync($"api/profesionales/{id}");
+            response.EnsureSuccessStatusCode();
+        }
+
+        public async Task ReactivarAsync(int id, string? token = null)
+        {
+            SetToken(token);
+            var response = await _client.PutAsync($"api/profesionales/reactivar/{id}", null);
+            response.EnsureSuccessStatusCode();
+        }
+
         private void SetToken(string? token)
         {
             if (string.IsNullOrEmpty(token))
